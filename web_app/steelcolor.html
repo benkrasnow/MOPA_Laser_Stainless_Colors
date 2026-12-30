@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SteelColor</title>
+<style>:root{--bg:#dfe2e4;--panel:#f3f4f5;--card:#fff;--ink:#1c2126;--mute:#5d666e;--line:#cdd2d6;--field:#eceef0;--accent:#2457b8;--on:#fff;--stage:#c6cacd;--arm:#b85a00;--stop:#b3141b;--ok:#23794a;--steelA:#b9bec2;--steelB:#a9afb4;
+--num:"Bahnschrift","DIN Alternate","Roboto Condensed","Segoe UI",system-ui,sans-serif;--txt:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1f21;--panel:#26292b;--card:#2f3235;--ink:#eceeef;--mute:#a3abb1;--line:#43484c;--field:#3a3e41;--accent:#8db4ff;--on:#10203d;--stage:#34383b;--arm:#ff9f43;--stop:#d8323a;--ok:#5fc58c;--steelA:#565c61;--steelB:#4b5156;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:14px/1.45 var(--txt);overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:center;gap:18px;padding:9px 16px;background:var(--panel)}
+.brand{font:600 20px/1 var(--num);letter-spacing:.01em}.grow{flex:1}
+.temper{position:relative;height:7px;flex:none;background:var(--line)}.temper canvas{width:100%;height:7px;display:block}
+.temper i{position:absolute;top:-3px;width:3px;height:13px;margin-left:-1px;background:var(--ink);box-shadow:0 0 0 1px var(--panel);pointer-events:none}
+.seg{display:flex;background:var(--field);border-radius:8px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:none;padding:5px 14px;border-radius:6px;color:var(--mute);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0003;font-weight:600}
+.nav button{padding:6px 22px;font:600 15px/1.2 var(--num)}
+#project{margin:0}#project .btn{padding:5px 12px}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:5px 14px 5px 11px}
+.led{width:9px;height:9px;border-radius:50%;background:var(--mute)}.chip.on .led{background:var(--ok)}.chip.fire .led{background:var(--arm);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(350%)}}
+.busy{color:var(--mute);font-size:13px;display:flex;gap:10px;align-items:center}.busy i,.spin{width:60px;height:4px;border-radius:2px;background:var(--field);overflow:hidden;position:relative;display:inline-block}.busy i:after,.spin:after{content:"";position:absolute;inset:0;width:35%;background:var(--accent);border-radius:2px;animation:slide 1s linear infinite}
+main{flex:1;display:flex;min-height:0}
+aside{width:378px;flex:none;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px;background:var(--panel);border-right:1px solid var(--line);scrollbar-gutter:stable}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;flex:none}
+.card>button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:11px 13px;text-align:left;border-radius:10px}
+.card h3{margin:0;font:600 15px/1.25 var(--num);white-space:nowrap}
+.card .sum{flex:1;min-width:0;color:var(--mute);font-size:12.5px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card.open .sum{visibility:hidden}
+.card .chev{width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}.card.open .chev{transform:rotate(-135deg) translate(-2px,-2px)}
+.card .num{width:22px;height:22px;border-radius:50%;background:var(--field);font:600 13px/22px var(--num);text-align:center;flex:none}.card.done .num{background:var(--ok);color:var(--card)}.card.open .num{background:var(--accent);color:var(--on)}
+.card .body{display:none;padding:2px 13px 14px}.card.open .body{display:block}
+.card.off{opacity:.55}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-top:11px}
+.row>label{font-size:13.5px}.row .hint,.hint{grid-column:1/-1;color:var(--mute);font-size:12.5px;line-height:1.4;margin:0}
+.row input[type=range]{grid-column:1/-1;width:100%;margin:3px 0;accent-color:var(--accent);height:20px}
+.val{display:flex;align-items:center;gap:5px;color:var(--mute);font-size:12.5px}
+.val input,.txt,select{background:var(--field);border:1px solid transparent;border-radius:6px;padding:4px 7px;font-family:var(--num);font-size:14px}
+.val input{width:64px;text-align:right;color:var(--ink)}.val input.bad{border-color:var(--stop)}.txt,select{width:100%}
+.val .sw{width:22px;height:22px;border-radius:5px;border:1px solid #0003}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.chips button{border:1px solid var(--line);background:none;border-radius:6px;padding:3px 9px;font-family:var(--num)}.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.tog{display:flex;gap:10px;align-items:flex-start;margin-top:12px;cursor:pointer}.tog input{appearance:none;width:34px;height:20px;border-radius:10px;background:var(--line);position:relative;flex:none;margin:0;cursor:pointer;transition:background .15s}.tog input:after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;left:3px;top:3px;transition:left .15s;box-shadow:0 1px 2px #0005}.tog input:checked{background:var(--accent)}.tog input:checked:after{left:17px}.tog small{display:block;color:var(--mute);font-size:12.5px;line-height:1.4}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:9px}summary{cursor:pointer;color:var(--accent);font-size:13.5px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 14px;font-weight:600;white-space:nowrap}.btn:hover:not(:disabled){border-color:var(--mute)}.btn:disabled{opacity:.42;cursor:default}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on)}.btn.go{background:var(--arm);border-color:var(--arm);color:#fff}.btn.stop{background:var(--stop);border-color:var(--stop);color:#fff;min-width:92px}
+@media (prefers-color-scheme:dark){.btn.go{color:#231300}}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.link{border:0;background:none;color:var(--accent);padding:0;font-size:13px}
+.note{background:var(--field);border-radius:7px;padding:8px 10px;font-size:12.5px;line-height:1.45;margin-top:11px}.note.bad{box-shadow:inset 3px 0 var(--stop)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0 0;font-size:13.5px}.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right;font-family:var(--num)}
+.fills{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}.fills button{display:flex;gap:9px;align-items:center;width:100%;border:1px solid var(--line);background:none;border-radius:7px;padding:5px 8px;text-align:left}.fills button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.fills i{width:20px;height:20px;border-radius:4px}
+.log{font:12px/1.5 Consolas,monospace;max-height:140px;overflow:auto;white-space:pre-wrap;color:var(--mute);margin-top:6px}
+.stage{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--stage);position:relative}
+.view{flex:1;min-height:0;position:relative;display:none;flex-direction:column}.view.on{display:flex}.view.scroll{overflow:auto;padding:22px}
+.view>canvas,.pane canvas{width:100%;flex:1;min-height:0;display:block;touch-action:none}
+.panes{flex:1;display:flex;flex-direction:column;gap:2px;min-height:0}.pane{flex:1;position:relative;min-height:0;display:flex}.pane.steel{background:repeating-linear-gradient(0deg,#fff1 0 1px,#0000 1px 3px),linear-gradient(var(--steelA),var(--steelB))}
+.pane canvas{position:absolute;inset:0;height:100%}.pane em{position:absolute;left:12px;top:10px;font:600 13px/1 var(--num);background:var(--panel);padding:5px 9px;border-radius:5px;pointer-events:none}
+.paint canvas{cursor:crosshair}
+.drop{position:absolute;inset:0;margin:auto;width:min(460px,86%);height:210px;border:2px dashed var(--mute);border-radius:14px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;padding:20px 34px;cursor:pointer}.drop b{font:600 18px/1.2 var(--num)}.drop span{color:var(--mute)}.over .drop,.drop:hover{border-color:var(--accent)}
+.tip{background:var(--panel);padding:9px 16px;display:flex;align-items:center;gap:14px;min-height:48px;border-bottom:1px solid var(--line)}.tip b{font-weight:600}.tip .btn{margin-left:auto;padding:5px 12px}
+.readout{height:30px;flex:none;background:var(--panel);border-top:1px solid var(--line);padding:0 14px;display:flex;align-items:center;gap:9px;font:13.5px/1 var(--num);white-space:nowrap;overflow:hidden}.readout i{width:15px;height:15px;border-radius:3px}.readout span{color:var(--mute)}
+.paintbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(680px,94%);background:var(--card);border-radius:12px;box-shadow:0 6px 24px #0005;padding:12px 16px;display:grid;grid-template-columns:1fr auto;gap:8px 18px;align-items:center}
+.paintbar canvas{width:100%;height:34px;border-radius:6px;cursor:ew-resize;touch-action:none}.paintbar .btns{margin:0}
+.rowcard{background:var(--card);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:118px 1fr 150px;gap:14px;align-items:center;margin-bottom:9px;border:2px solid transparent;max-width:1300px;width:100%;text-align:left}.rowcard.sel{border-color:var(--accent)}.rowcard canvas{width:100%;display:block}.rowcard .strip{border-radius:4px;overflow:hidden}.rowcard h4{margin:0;font:600 17px/1.2 var(--num)}.rowcard small{color:var(--mute)}.meter{height:7px;border-radius:4px;background:var(--field);margin:5px 0;overflow:hidden}.meter i{display:block;height:100%;background:var(--accent)}.best{display:inline-block;background:var(--ok);color:var(--card);font-size:12px;font-weight:600;border-radius:4px;padding:1px 7px;margin-top:4px}
+h2{font:600 21px/1.25 var(--num);margin:0 0 5px}.lead{margin:0 0 16px;color:var(--mute);max-width:70ch}
+.plate{background:var(--card);border-radius:10px;padding:16px;max-width:1300px;margin-bottom:12px}.plate canvas{width:100%;display:block}.cols{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:12px;max-width:1300px}
+.dock{display:flex;align-items:center;gap:20px;padding:10px 16px;background:var(--panel);border-top:1px solid var(--line)}
+.job{width:360px;flex:none;line-height:1.35}.job b{display:block;font:600 15px/1.3 var(--num);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.job span{color:var(--mute);font-size:13px}
+.bar{flex:1;height:8px;border-radius:4px;background:var(--field);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--arm)}.acts{display:flex;gap:8px}
+#toasts{position:fixed;right:18px;bottom:84px;display:grid;gap:8px;z-index:9;max-width:400px}.toast{background:var(--ink);color:var(--bg);border-radius:9px;padding:11px 15px;box-shadow:0 5px 20px #0005}.toast.bad{background:var(--stop);color:#fff}
+dialog{border:0;border-radius:14px;padding:24px 26px;background:var(--card);color:var(--ink);width:min(440px,92vw);box-shadow:0 20px 60px #0008}dialog::backdrop{background:#0008}dialog form{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+@media (max-width:900px){body{overflow:auto}main{flex-direction:column-reverse;flex:none}aside{width:100%;border:0}.stage{height:62vh;flex:none}.dock{position:sticky;bottom:0;flex-wrap:wrap;gap:8px}.job{width:100%}.cols,.rowcard{grid-template-columns:1fr}.top{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:3s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">SteelColor</div>
+  <nav class="seg nav" aria-label="Page">
+    <button data-page="calibrate">Calibrate</button><button data-page="create">Create</button>
+  </nav>
+  <div class="grow"></div>
+  <div class="busy" id="busy" hidden><i></i><span>Updating preview</span></div>
+  <div class="btns" id="project"><button class="btn" id="bOpen">Open project</button><button class="btn" id="bSave">Save project</button></div>
+  <button class="chip" id="chip"><i class="led"></i><span id="chipText">Not connected</span></button>
+</header>
+<div class="temper" title="The colors this setup can make, from low to high frequency"><canvas id="temper" height="7"></canvas><i id="temperMark" hidden></i></div>
+<main>
+  <aside id="side"></aside>
+  <section class="stage" id="stage">
+    <div class="view" id="vGrid"><canvas id="gridCanvas"></canvas></div>
+    <div class="view" id="vPhoto"><div class="tip" id="photoTip"></div><canvas id="photoCanvas"></canvas>
+      <label class="drop" id="photoDrop"><input type="file" accept="image/*" hidden><b>Add a photo of the marked grid</b><span>Lay plain white paper next to the plate, in the same light. Drop the photo here or click to choose it.</span></label></div>
+    <div class="view scroll" id="vRows"></div>
+    <div class="view scroll" id="vModel"></div>
+    <div class="view" id="vImage">
+      <div class="panes"><div class="pane"><canvas id="origCanvas"></canvas><em>Original</em></div><div class="pane steel"><canvas id="prevCanvas"></canvas><em>On stainless</em></div></div>
+      <div class="paintbar" id="paintbar" hidden></div>
+      <label class="drop" id="imageDrop"><input type="file" accept="image/*" hidden><b>Choose a picture to mark</b><span>Drop it here or click to browse. The stainless preview updates as you change settings.</span><button type="button" class="btn" id="testPic">Use a color test picture</button></label>
+    </div>
+    <div class="readout" id="readout"></div>
+  </section>
+</main>
+<footer class="dock" id="dock">
+  <div class="job"><b id="jobName"></b><span id="jobInfo"></span></div>
+  <div class="bar" id="bar"><i></i></div>
+  <div class="acts">
+    <button class="btn" id="bFrame">Frame</button>
+    <button class="btn go" id="bStart">Start marking</button>
+    <button class="btn stop" id="bStop">Stop</button>
+  </div>
+</footer>
+<div id="toasts" aria-live="polite"></div>
+<dialog id="confirm"><h2>Start marking?</h2><div id="confirmBody"></div><form method="dialog"><button class="btn" value="no" autofocus>Cancel</button><button class="btn go" value="yes">Start marking</button></form></dialog>
+<script id="engine">/* SteelColor web engine: colour maths, calibration grid, photo analysis, colour curve, image
+ * pipeline and laser drivers. No DOM access: the same text runs in the page, in a worker and in
+ * node (tests compare it with the Python program). */
+const SC = (() => {
+'use strict';
+
+// ------------------------------------------------------------------ helpers
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const hyp = Math.hypot;
+function pyRound(x) {                       // round half to even, like Python's round()
+  const r = Math.round(x);
+  return Math.abs(x - Math.trunc(x)) === 0.5 && r % 2 !== 0 ? r - 1 : r;
+}
+function median(arr) {
+  const a = Float64Array.from(arr).sort(), n = a.length;
+  return n ? (n % 2 ? a[n >> 1] : (a[n / 2 - 1] + a[n / 2]) / 2) : NaN;
+}
+function percentileSorted(a, p) {           // numpy's default (linear) percentile of a sorted array
+  const k = (a.length - 1) * p / 100, i = Math.floor(k), j = Math.min(i + 1, a.length - 1);
+  return a[i] + (a[j] - a[i]) * (k - i);
+}
+
+// ------------------------------------------------------------------ colour
+const mul3 = (A, B) => A.map(r => B[0].map((_, j) => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+const mulV = (A, v) => A.map(r => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
+function inv3(m) {
+  const [[a, b, c], [d, e, f], [g, h, i]] = m;
+  const A = e * i - f * h, B = f * g - d * i, C = d * h - e * g, D = a * A + b * B + c * C;
+  return [[A / D, (c * h - b * i) / D, (b * f - c * e) / D], [B / D, (a * i - c * g) / D, (c * d - a * f) / D],
+    [C / D, (b * g - a * h) / D, (a * e - b * d) / D]];
+}
+const XYZ2RGB = [[3.2404542, -1.5371385, -0.4985314], [-0.9692660, 1.8760108, 0.0415560], [0.0556434, -0.2040259, 1.0572252]];
+const D65 = [0.95047, 1.0, 1.08883], D50 = [0.96422, 1.0, 0.82521];
+const BRAD = [[0.8951, 0.2664, -0.1614], [-0.7502, 1.7135, 0.0367], [0.0389, -0.0685, 1.0296]];
+function adaptM(src, dst) {
+  const s = mulV(BRAD, src), d = mulV(BRAD, dst);
+  return mul3(inv3(BRAD), mul3([[d[0] / s[0], 0, 0], [0, d[1] / s[1], 0], [0, 0, d[2] / s[2]]], BRAD));
+}
+const RGB2XYZ50 = mul3(adaptM(D65, D50), inv3(XYZ2RGB));      // linear sRGB -> XYZ (D50)
+const XYZ502RGB = mul3(XYZ2RGB, adaptM(D50, D65));
+const dec = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+const enc = v => (v = clamp(v, 0, 1)) <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+const DEC8 = Float32Array.from({ length: 256 }, (_, i) => dec(i / 255));
+const fLab = t => t > 216 / 24389 ? Math.cbrt(t) : t / (3 * 36 / 841) + 4 / 29;
+const fInv = t => t > 6 / 29 ? t * t * t : 3 * 36 / 841 * (t - 4 / 29);
+function xyzToLab(X, Y, Z) {
+  const x = fLab(X / D50[0]), y = fLab(Y), z = fLab(Z / D50[2]);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+function labToXyz(L, a, b) {
+  const y = (L + 16) / 116;
+  return [fInv(y + a / 500) * D50[0], fInv(y), fInv(y - b / 200) * D50[2]];
+}
+function linToLab(r, g, b) {
+  const M = RGB2XYZ50;
+  return xyzToLab(M[0][0] * r + M[0][1] * g + M[0][2] * b, M[1][0] * r + M[1][1] * g + M[1][2] * b,
+    M[2][0] * r + M[2][1] * g + M[2][2] * b);
+}
+const labToLin = lab => mulV(XYZ502RGB, labToXyz(lab[0], lab[1], lab[2]));
+const labToRgb8 = (lab, gain = 1) => labToLin(lab).map(v => Math.round(255 * enc(v * gain)));
+/* Scale (<=1) that brings the brightest of these colours just inside the display: polished steel
+ * patches are often brighter than the white paper (L* > 100) and would clip to pale pastels. */
+function displayGain(labs) {
+  let m = 0;
+  for (const l of labs) m = Math.max(m, ...labToLin(l));
+  return m > 0 ? Math.min(1, 1 / m) : 1;
+}
+const css = rgb => `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+
+function deltaE2000(l1, l2) {
+  const [L1, a1, b1] = l1, [L2, a2, b2] = l2, rad = Math.PI / 180, p7 = 25 ** 7;
+  const Cb = (hyp(a1, b1) + hyp(a2, b2)) / 2, G = 0.5 * (1 - Math.sqrt(Cb ** 7 / (Cb ** 7 + p7)));
+  const a1p = (1 + G) * a1, a2p = (1 + G) * a2, C1 = hyp(a1p, b1), C2 = hyp(a2p, b2);
+  const h1 = (Math.atan2(b1, a1p) / rad + 360) % 360, h2 = (Math.atan2(b2, a2p) / rad + 360) % 360;
+  let dh = h2 - h1;
+  dh = C1 * C2 === 0 ? 0 : dh > 180 ? dh - 360 : dh < -180 ? dh + 360 : dh;
+  const dL = L2 - L1, dC = C2 - C1, dH = 2 * Math.sqrt(C1 * C2) * Math.sin(dh / 2 * rad);
+  const Lm = (L1 + L2) / 2, Cm = (C1 + C2) / 2, hs = h1 + h2;
+  const hm = C1 * C2 === 0 ? hs : Math.abs(h1 - h2) > 180 ? (hs < 360 ? hs + 360 : hs - 360) / 2 : hs / 2;
+  const T = 1 - 0.17 * Math.cos((hm - 30) * rad) + 0.24 * Math.cos(2 * hm * rad) + 0.32 * Math.cos((3 * hm + 6) * rad)
+    - 0.2 * Math.cos((4 * hm - 63) * rad);
+  const Sl = 1 + 0.015 * (Lm - 50) ** 2 / Math.sqrt(20 + (Lm - 50) ** 2), Sc = 1 + 0.045 * Cm, Sh = 1 + 0.015 * Cm * T;
+  const Rt = -Math.sin(2 * 30 * Math.exp(-(((hm - 275) / 25) ** 2)) * rad) * 2 * Math.sqrt(Cm ** 7 / (Cm ** 7 + p7));
+  return Math.sqrt((dL / Sl) ** 2 + (dC / Sc) ** 2 + (dH / Sh) ** 2 + Rt * (dC / Sc) * (dH / Sh));
+}
+
+// ------------------------------------------------------------------ frequency steps
+/* The controller times pulses with a clock: the period is a whole number of ticks
+ * (EZCAD2 boards: 50 ns, so 500 kHz = 40 ticks and the next steps are 488 and 513 kHz). */
+const ticksOf = (f, tick) => Math.max(1, pyRound(tick / f));
+const realFreq = (f, tick) => tick / ticksOf(f, tick);
+
+// ------------------------------------------------------------------ calibration grid
+/* design: { name, vary:'power'|'pulse', rows:[{power,pulse}], freqs:[kHz], speed, interval, bidir,
+ *           patch, pitch, mark (corner square), margin, black } ; origin = centre, +y up, mm */
+/* How many different frequencies the laser can make from lo to hi (one per whole clock tick of period). */
+const freqCount = (lo, hi, tick) => ticksOf(lo, tick) - ticksOf(hi, tick) + 1;
+/* n different real frequencies from lo to hi, as evenly spaced as the laser's steps allow; all of them if there are fewer than n. */
+function gridFreqs(lo, hi, n, tick) {
+  const a = ticksOf(lo, tick), b = ticksOf(hi, tick); n = Math.min(n, a - b + 1);
+  if (n <= 1) return [tick / a];
+  const t = Array.from({ length: n }, (_, i) => ticksOf(lo + (hi - lo) * i / (n - 1), tick));
+  for (let i = 1; i < n; i++) t[i] = Math.min(t[i], t[i - 1] - 1);
+  t[n - 1] = b; for (let i = n - 2; i >= 0; i--) t[i] = Math.max(t[i], t[i + 1] + 1);
+  return t.map(q => tick / q);
+}
+function gridGeom(d) {
+  const W = d.freqs.length * d.pitch, H = d.rows.length * d.pitch, off = d.margin + d.mark / 2;
+  const hw = W / 2 + off, hh = H / 2 + off, cx = d.cx || 0, cy = d.cy || 0;
+  const marks = [[cx - hw, cy + hh], [cx + hw, cy + hh], [cx + hw, cy - hh], [cx - hw, cy - hh]];
+  return {
+    W, H, marks, dot: [marks[0][0] + d.mark * 1.25, marks[0][1]], dotSize: d.mark / 2,
+    cell: (r, c) => [cx - W / 2 + (c + 0.5) * d.pitch, cy + H / 2 - (r + 0.5) * d.pitch],
+    bbox: [cx - hw - d.mark / 2, cy - hh - d.mark / 2, cx + hw + d.mark / 2, cy + hh + d.mark / 2],
+    lineMm: W - (d.pitch - d.patch),
+  };
+}
+/* Accept a grid file saved by the Python program (factorial, frequency across). */
+function importPythonGrid(j) {
+  const s = j.spec, cols = s.cols, cells = j.cells;
+  if (s.col_widths || (s.path_mode && s.path_mode !== 'continuous')) throw new Error('This kind of grid is not supported here.');
+  if (s.layout !== 'compact') throw new Error('This grid uses the old wide layout, which is not supported here.');
+  const rows = [], bare = [], freqs = Array.from({ length: cols }, (_, i) => (cells.find((c, k) => c && k % cols === i) || {}).freq_khz);
+  for (let r = 0; r < s.rows; r++) {
+    const row = cells.slice(r * cols, (r + 1) * cols), a = row.find(c => c);
+    if (!a || row.some((c, i) => c && (Math.abs(c.freq_khz - freqs[i]) > 0.01 || c.power !== a.power || c.pulse_ns !== a.pulse_ns)))
+      throw new Error('Only grids with frequency across and one power or pulse width per row can be used.');
+    row.forEach((c, i) => { if (!c) bare.push(r + ',' + i); });
+    rows.push({ power: a.power, pulse: a.pulse_ns });
+  }
+  const c0 = cells.find(c => c), up = freqs[0] < freqs[freqs.length - 1];
+  if (!up) throw new Error('Frequency must increase from left to right.');
+  return { name: j.name, vary: new Set(rows.map(r => r.pulse)).size > 1 ? 'pulse' : 'power', rows, freqs, speed: c0.speed,
+    interval: s.line_interval, bidir: c0.bidir !== false, patch: s.patch_mm, pitch: s.pitch_mm, mark: s.fiducial_mm,
+    margin: s.margin_mm, bare, created: j.created };
+}
+
+// ------------------------------------------------------------------ photo analysis
+function solve(A, b) {                      // Gaussian elimination with pivoting
+  const n = b.length;
+  A = A.map((r, i) => [...r, b[i]]);
+  for (let i = 0; i < n; i++) {
+    let p = i;
+    for (let k = i + 1; k < n; k++) if (Math.abs(A[k][i]) > Math.abs(A[p][i])) p = k;
+    [A[i], A[p]] = [A[p], A[i]];
+    if (Math.abs(A[i][i]) < 1e-12) return null;
+    for (let k = i + 1; k < n; k++) {
+      const f = A[k][i] / A[i][i];
+      for (let j = i; j <= n; j++) A[k][j] -= f * A[i][j];
+    }
+  }
+  const x = new Array(n);
+  for (let i = n - 1; i >= 0; i--) {
+    let s = A[i][n];
+    for (let j = i + 1; j < n; j++) s -= A[i][j] * x[j];
+    x[i] = s / A[i][i];
+  }
+  return x;
+}
+function homography(src, dst) {             // 4 point pairs -> function (x,y) => [u,v]
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = src[i], [u, v] = dst[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]);
+    b.push(u, v);
+  }
+  const h = solve(A, b);
+  if (!h) return null;
+  return (x, y) => {
+    const w = h[6] * x + h[7] * y + 1;
+    return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w];
+  };
+}
+/* Connected components of a 0/1 mask. eight: diagonal neighbours count. Returns labels (0 = background)
+ * and per-label [area, x0, y0, x1, y1, sumx, sumy]. */
+function components(mask, W, H, eight) {
+  const lab = new Int32Array(W * H), stack = new Int32Array(W * H), st = [null];
+  for (let s = 0; s < mask.length; s++) {
+    if (!mask[s] || lab[s]) continue;
+    const id = st.length;
+    let n = 0, area = 0, x0 = W, y0 = H, x1 = 0, y1 = 0, sx = 0, sy = 0;
+    stack[n++] = s; lab[s] = id;
+    while (n) {
+      const p = stack[--n], x = p % W, y = (p - x) / W;
+      area++; sx += x; sy += y;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if ((!dx && !dy) || (!eight && dx && dy)) continue;
+        const X = x + dx, Y = y + dy;
+        if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+        const q = Y * W + X;
+        if (mask[q] && !lab[q]) { lab[q] = id; stack[n++] = q; }
+      }
+    }
+    st.push([area, x0, y0, x1, y1, sx, sy]);
+  }
+  return { lab, st };
+}
+/* Find the grid's four corner squares (TL, TR, BR, BL in photo pixels), or null. The grid's own
+ * geometry says how long its sides are and where the small dot sits. The plate may be tilted, but the
+ * photo must be the right way up. Tries dark marks and bright marks. */
+function detectMarks(img, design) {
+  const S = Math.max(1, Math.max(img.width, img.height) / 1100, Math.sqrt(img.width * img.height / 400000)), W = Math.floor(img.width / S), H = Math.floor(img.height / S);
+  const g0 = new Uint8Array(W * H), w0 = new Uint8Array(W * H), d = img.data;   // brightness, and warm against cool
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const xa = Math.floor(x * S), ya = Math.floor(y * S), xb = Math.max(xa + 1, Math.floor((x + 1) * S)), yb = Math.max(ya + 1, Math.floor((y + 1) * S));
+    let s = 0, t = 0, n = 0;
+    for (let v = ya; v < yb; v++) for (let u = xa; u < xb; u++) { const i = 4 * (v * img.width + u); s += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; t += d[i] - d[i + 2]; n++; }
+    g0[y * W + x] = s / n; w0[y * W + x] = clamp(128 + 1.5 * t / n, 0, 255);
+  }
+  // Uneven light means no single brightness level shows every mark, so blobs are collected over many
+  // levels. Morphology first removes brushing scratches between marks and streaks inside them.
+  const G = gridGeom(design), full = Math.max(W, H) * design.mark / Math.max(G.bbox[2] - G.bbox[0], G.bbox[3] - G.bbox[1]);
+  const all = [], gf = new Float32Array(g0);
+  gf.warm = new Float32Array(w0);                        // brown marks can be as bright as the steel but never as cool
+  let best = null;
+  for (const k of [2, 3]) {
+  for (const [src, bright] of [[g0, true], [g0, false], [w0, true], [w0, false]]) {
+    const g = bright ? src : src.map(v => 255 - v), m = minmax(minmax(minmax(minmax(g, W, H, k, true), W, H, k, false), W, H, k, false), W, H, k, true);
+    const hist = new Uint32Array(256);
+    for (const v of m) hist[v]++;
+    const pct = p => { let s = 0; for (let i = 0; i < 256; i++) { s += hist[i]; if (s >= p * m.length / 100) return i; } return 255; };
+    const lo = pct(2), hi = pct(98), levels = new Set();
+    for (let i = 1; i <= 11; i++) levels.add(Math.round(lo + (hi - lo) * (i / 12) ** 1.3));
+    for (const thr of levels) all.push(...blobsAt(m, W, H, thr).filter(b => b.a > (0.12 * full) ** 2 && b.a < (1.15 * full) ** 2));
+  }
+  const rank = b => b.q * b.a ** 0.25;                   // whole squares before pieces of them
+  all.sort((a, b) => rank(b) - rank(a));
+  const blobs = [], cand = [];
+  for (const b of all) if (!blobs.some(o => hyp(o.x - b.x, o.y - b.y) < 0.5 * Math.sqrt(Math.min(o.a, b.a)))) blobs.push(b);
+  const score = pts => gridContrast(gf, W, H, design, pts);
+  const step1 = pts => hyp(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) / (G.marks[1][0] - G.marks[0][0]);   // pixels per mm
+  const widen = c => {                                   // corners can start a patch or more away: move sides, then single corners
+    const h = design.pitch * step1(c.pts) / 3;
+    let { v, pts } = c;
+    for (let it = 0, moved = true; moved && it < 3; it++) {
+      moved = false;
+      for (const set of [[0, 3], [1, 2], [0, 1], [2, 3], [0, 1, 2, 3], [0], [1], [2], [3]]) {
+        const o = pts;
+        for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) { const q = o.map((p, k) => set.includes(k) ? [p[0] + a * h, p[1] + b * h] : p), u = score(q); if (u > v + 1e-6) { v = u; pts = q; moved = true; } }
+      }
+    }
+    return climb(pts, v);
+  };
+  const settle = pts => {                                // finish on the center of each mark that was seen as a clean square
+    const r = design.mark * step1(pts);
+    return pts.map(p => {
+      const o = all.filter(b => hyp(b.x - p[0], b.y - p[1]) < 0.45 * r && b.q > 0.7 && b.a > 0.55 * r * r && b.a < 1.4 * r * r).sort((a, b) => b.q - a.q)[0];
+      return o ? [o.x, o.y] : p;
+    });
+  };
+  const climb = (pts, v) => {                           // slide the corners until patches and gaps line up best
+    for (const step of [4, 2, 1, 0.5]) for (let it = 0, moved = true; moved && it < 8; it++) {
+      moved = false;
+      for (let i = 0; i < 4; i++) for (const [dx, dy] of [[step, 0], [-step, 0], [0, step], [0, -step]]) {
+        const q = pts.map((p, k) => k === i ? [p[0] + dx, p[1] + dy] : p), u = score(q);
+        if (u > v + 1e-6) { v = u; pts = q; moved = true; }
+      }
+    }
+    return { v, pts };
+  };
+  const tryAll = sets => { for (const pts of sets) { const v = score(pts); if (v > 0) cand.push({ v, pts }); } };
+  if (design.rows.length > 2) tryAll(latticeSets(blobs, design));
+  if (!cand.length || design.rows.length < 5) tryAll(markSets(blobs, design));
+  cand.sort((a, b) => b.v - a.v);
+  const distinct = (list, n, dist) => { const o = []; for (const c of list) { if (o.length === n) break; if (!o.some(e => e.pts.every((p, i) => hyp(p[0] - c.pts[i][0], p[1] - c.pts[i][1]) < dist))) o.push(c); } return o; };
+  const tops = distinct(distinct(cand, 60, 3).map(c => climb(c.pts, c.v)).sort((a, b) => b.v - a.v), 8, 4);
+  for (const c of tops) {
+    const r = c.v > 0.92 ? c : widen(c);
+    if (upright(r.pts) && (!best || r.v > best.v)) best = r;
+    if (best && best.v > 0.9) break;
+  }
+  if (best && best.v > 0.7) { best.pts = settle(best.pts); break; }
+  best = null;
+  }
+  return best && best.pts.map(p => [(p[0] + 0.5) * S - 0.5, (p[1] + 0.5) * S - 0.5]);
+}
+/* How well a corner placement explains the photo, 0..1: patches, corner marks and the dot must differ
+ * in brightness from the gaps beside them. */
+function gridContrast(g, W, H, design, pts, marksOnly) {
+  const G = gridGeom(design), T = homography(G.marks, pts), nr = design.rows.length, nc = design.freqs.length;
+  if (!T) return 0;
+  const at = (x, y, g) => { const p = T(x, y), X = p[0], Y = p[1]; if (!(X >= 0 && Y >= 0 && X < W - 1 && Y < H - 1)) return NaN; const a = X | 0, b = Y | 0, u = X - a, v = Y - b, i = b * W + a; return (g[i] * (1 - u) + g[i + 1] * u) * (1 - v) + (g[i + W] * (1 - u) + g[i + W + 1] * u) * v; };
+  const box = (x, y, inner, outer) => Math.max(box1(g, x, y, inner, outer), g.warm ? box1(g.warm, x, y, inner, outer) : 0);
+  const box1 = (g, x, y, inner, outer) => {
+    let a = 0, b = 0;
+    for (const [u, v] of [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]]) a += at(x + u * inner, y + v * inner, g);
+    for (const t of [-0.8, -0.3, 0.3, 0.8]) b += at(x + outer, y + t * outer, g) + at(x - outer, y + t * outer, g) + at(x + t * outer, y + outer, g) + at(x + t * outer, y - outer, g);
+    return Math.min(1, Math.abs(a / 9 - b / 16) / 25);
+  };
+  let s = 0, n = 0;
+  const mk = G.marks.map(p => box(...p, design.mark * 0.38, design.mark * 0.65) || 0), so = [...mk].sort((a, b) => a - b), m = (so[0] + so[1] + so[2] + so[3]) / 4;
+  if (marksOnly) return mk;
+  if (!(so[1] > 0.12)) return 0;                         // one corner may still be off
+  let blank = 0;                                         // the steel just outside the outer patches is bare
+  for (const t of [-0.8, -0.45, -0.1, 0.25, 0.6, 0.85]) for (const e of [-1, 1]) {
+    blank += (box((design.cx || 0) + t * G.W / 2, (design.cy || 0) + e * (G.H / 2 + design.pitch / 2), design.patch * 0.42, design.pitch / 2) || 0)
+      + (box((design.cx || 0) + e * (G.W / 2 + design.pitch / 2), (design.cy || 0) + t * G.H / 2, design.patch * 0.42, design.pitch / 2) || 0);
+  }
+  if ((blank /= 24) > 0.4) return 0;
+  const dot = box(...G.dot, G.dotSize * 0.35, G.dotSize * 0.72) || 0;
+  for (let r = 0; r < nr; r += Math.ceil(nr / 8)) for (let c = 0; c < nc; c += Math.ceil(nc / 16)) { const v = box(...G.cell(r, c), design.patch * 0.42, design.pitch / 2); if (!(v >= 0)) return 0; s += v; n++; }
+  return 0.6 * s / n + 0.2 * m + 0.2 * Math.min(1, 1.3 * dot) - 0.5 * blank;
+}
+/* Follow the regular pattern of patches from blob to blob, fit it, and place the grid on it in every
+ * position and rotation that covers it. */
+function latticeSets(blobs, design) {
+  const nr = design.rows.length, nc = design.freqs.length, G = gridGeom(design), sq = blobs.filter(b => b.q > 0.7), bestOf = [];
+  const near = (x, y, tol, a) => { let o = null, d = tol; for (const b of sq) { const e = hyp(b.x - x, b.y - y); if (e < d && b.a > a / 2 && b.a < a * 2) { d = e; o = b; } } return o; };
+  for (let s = 0; s < sq.length; s += Math.max(1, Math.floor(sq.length / 40))) {
+    const b = sq[s], size = Math.sqrt(b.a);
+    let n = null, dn = 1.65 * size;
+    for (const o of sq) { const d = hyp(o.x - b.x, o.y - b.y); if (o !== b && d < dn && d > 1.02 * size && o.a > b.a / 2 && o.a < b.a * 2) { dn = d; n = o; } }
+    if (!n) continue;
+    const u = [n.x - b.x, n.y - b.y], seen = new Map([['0,0', { b, i: 0, j: 0, u, v: [-u[1], u[0]] }]]), used = new Set([b]), todo = [seen.get('0,0')];
+    while (todo.length) {
+      const c = todo.shift();
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const key = (c.i + di) + ',' + (c.j + dj);
+        if (seen.has(key)) continue;
+        const e = di ? c.u : c.v, g = di || dj, o = near(c.b.x + g * e[0], c.b.y + g * e[1], 0.3 * hyp(...e), c.b.a);
+        if (!o || used.has(o)) continue;
+        const m = [0.6 * e[0] + 0.4 * g * (o.x - c.b.x), 0.6 * e[1] + 0.4 * g * (o.y - c.b.y)], t = { b: o, i: c.i + di, j: c.j + dj, u: di ? m : c.u, v: di ? c.v : m };
+        seen.set(key, t); used.add(o); todo.push(t);
+      }
+    }
+    if (seen.size >= 9) bestOf.push([...seen.values()]);
+  }
+  bestOf.sort((a, b) => b.length - a.length);
+  const out = [];
+  // a few rows say little about perspective, so the plain (affine) fit is tried as well
+  for (const pts of bestOf.slice(0, 1)) for (const fit of [fitAffine, fitHomography]) {
+    const T = fit(pts.map(p => [p.i, p.j]), pts.map(p => [p.b.x, p.b.y]));
+    if (!T) continue;
+    const I = pts.map(p => p.i), J = pts.map(p => p.j), i0 = Math.min(...I), i1 = Math.max(...I), j0 = Math.min(...J), j1 = Math.max(...J);
+    for (let k = 0; k < 4; k++) {
+      const w = k % 2 ? nr : nc, h = k % 2 ? nc : nr, lo = (a, b, n) => Math.min(a, b - n + 1) - 1, hi = (a, b, n) => Math.max(a, b - n + 1) + 1;
+      for (let oi = lo(i0, i1, w); oi <= hi(i0, i1, w); oi++) for (let oj = lo(j0, j1, h); oj <= hi(j0, j1, h); oj++) {
+        const L = G.marks.map(m => {                     // mark position in columns / rows -> lattice, turned k quarter turns
+          const c = (m[0] - (design.cx || 0) + G.W / 2) / design.pitch - 0.5, r = (G.H / 2 - m[1] + (design.cy || 0)) / design.pitch - 0.5;
+          const [x, y] = k === 0 ? [c, r] : k === 1 ? [nr - 1 - r, c] : k === 2 ? [nc - 1 - c, nr - 1 - r] : [r, nc - 1 - c];
+          return T(x + oi, y + oj);
+        });
+        if (upright(L)) out.push(L);
+      }
+    }
+  }
+  return out.slice(0, 40000);
+}
+function fitAffine(src, dst) {
+  const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], b = [[0, 0, 0], [0, 0, 0]];
+  src.forEach(([x, y], i) => { const q = [x, y, 1]; for (let r = 0; r < 3; r++) { for (let c = 0; c < 3; c++) A[r][c] += q[r] * q[c]; b[0][r] += q[r] * dst[i][0]; b[1][r] += q[r] * dst[i][1]; } });
+  const u = solve(A.map(r => [...r]), [...b[0]]), v = solve(A.map(r => [...r]), [...b[1]]);
+  return u && v && ((x, y) => [u[0] * x + u[1] * y + u[2], v[0] * x + v[1] * y + v[2]]);
+}
+function fitHomography(src, dst) {                      // least squares over many point pairs
+  const sx = Math.max(1, ...src.map(p => Math.abs(p[0])), ...src.map(p => Math.abs(p[1]))), sd = Math.max(...dst.map(p => Math.max(p[0], p[1])));
+  const A = Array.from({ length: 8 }, () => new Array(8).fill(0)), b = new Array(8).fill(0);
+  src.forEach(([x, y], i) => {
+    x /= sx; y /= sx;
+    const u = dst[i][0] / sd, v = dst[i][1] / sd;
+    for (const [q, t] of [[[x, y, 1, 0, 0, 0, -u * x, -u * y], u], [[0, 0, 0, x, y, 1, -v * x, -v * y], v]]) for (let r = 0; r < 8; r++) { b[r] += q[r] * t; for (let c = 0; c < 8; c++) A[r][c] += q[r] * q[c]; }
+  });
+  const h = solve(A, b);
+  return h && ((x, y) => { x /= sx; y /= sx; const w = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / w * sd, (h[3] * x + h[4] * y + h[5]) / w * sd]; });
+}
+/* Corner sets worth checking: two blobs whose spacing fits one side of the grid (for their size), a
+ * third where the grid puts it, and the fourth from the photo or, if it was missed, completed as a
+ * parallelogram. */
+function markSets(all, design) {
+  // corner marks stand alone; patches have same-size neighbours one pitch away
+  const alone = b => { let n = 0; for (const o of all) if (o !== b && o.a > 0.45 * b.a && o.a < 2.2 * b.a && hyp(o.x - b.x, o.y - b.y) < 1.7 * Math.sqrt(b.a) && ++n > 1) return false; return true; };
+  const blobs = all.filter(alone).slice(0, 420);
+  const G = gridGeom(design), wmm = G.marks[1][0] - G.marks[0][0], hmm = G.marks[0][1] - G.marks[3][1], out = [], cell = 24, bins = new Map();
+  for (const b of blobs) { const k = (b.x / cell | 0) + 4096 * (b.y / cell | 0); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(b); }
+  const find = (x, y, tol, a) => {
+    const o = [];
+    for (let v = Math.max(0, (y - tol) / cell | 0); v <= (y + tol) / cell; v++) for (let u = Math.max(0, (x - tol) / cell | 0); u <= (x + tol) / cell; u++)
+      for (const b of bins.get(u + 4096 * v) || []) if (hyp(b.x - x, b.y - y) < tol && b.a > a / 3 && b.a < a * 3) o.push(b);
+    return o.sort((p, q) => hyp(p.x - x, p.y - y) - hyp(q.x - x, q.y - y)).slice(0, 2);
+  };
+  const long = wmm >= hmm ? 0 : 1, len = long ? hmm : wmm, oth = long ? wmm : hmm;
+  for (const p of blobs) for (const q of blobs) {        // p -> q runs clockwise along a long side
+    if (p === q || p.a > 3 * q.a || q.a > 3 * p.a) continue;
+    const dx = (q.x - p.x) / len, dy = (q.y - p.y) / len, k = hyp(dx, dy), size = Math.sqrt(Math.sqrt(p.a * q.a));
+    if (Math.abs(Math.log(size / (design.mark * k))) > 0.22) continue;
+    const tol = Math.max(0.12 * oth * k, 0.6 * size), a = Math.sqrt(p.a * q.a);   // the other side lies to the right of p -> q
+    const A = find(q.x - dy * oth, q.y + dx * oth, tol, a), B = find(p.x - dy * oth, p.y + dx * oth, tol, a);
+    const add = (c, d) => { const P = [p, q, c, d].map(b => [b.x, b.y]); for (const rot of long ? [3, 1] : [0, 2]) { const s = [0, 1, 2, 3].map(i => P[(i + rot) % 4]); if (upright(s)) out.push(s); } };
+    for (const c of A) add(c, { x: p.x + c.x - q.x, y: p.y + c.y - q.y });
+    for (const d of B) { add({ x: q.x + d.x - p.x, y: q.y + d.y - p.y }, d); for (const c of A) add(c, d); }
+    if (out.length > 60000) return out;
+  }
+  return out;
+}
+/* Corners run top left, top right, bottom right, bottom left. Upright: the left ones are left of the
+ * right ones and the top ones above the bottom ones. */
+function upright([a, b, c, d]) {
+  const along = (p, q, k) => q[k] - p[k] > Math.abs(q[1 - k] - p[1 - k]);
+  return along(a, b, 0) && along(d, c, 0) && along(a, d, 1) && along(b, c, 1);
+}
+function orderCorners(pts) {                            // the same four points, named by where they are
+  const x = pts.reduce((s, p) => s + p[0], 0) / 4, y = pts.reduce((s, p) => s + p[1], 0) / 4;
+  const r = [...pts].sort((p, q) => Math.atan2(p[1] - y, p[0] - x) - Math.atan2(q[1] - y, q[0] - x));
+  const unit = (p, q, k) => (q[k] - p[k]) / (hyp(q[0] - p[0], q[1] - p[1]) || 1);
+  const score = k => { const [a, b, c, d] = [0, 1, 2, 3].map(i => r[(i + k) % 4]); return unit(a, b, 0) + unit(d, c, 0) + unit(a, d, 1) + unit(b, c, 1); };
+  const k = [0, 1, 2, 3].reduce((m, i) => score(i) > score(m) ? i : m, 0);
+  return [0, 1, 2, 3].map(i => r[(i + k) % 4]);
+}
+function minmax(g, W, H, r, wantMax) {                  // (2r+1) square dilation / erosion
+  const op = wantMax ? Math.max : Math.min, a = new Uint8Array(g.length), b = new Uint8Array(g.length);
+  for (let y = 0, p = 0; y < H; y++) for (let x = 0; x < W; x++, p++) { let v = g[p]; for (let i = Math.max(-r, -x), e = Math.min(r, W - 1 - x); i <= e; i++) v = op(v, g[p + i]); a[p] = v; }
+  for (let y = 0, p = 0; y < H; y++) for (let x = 0; x < W; x++, p++) { let v = a[p]; for (let i = Math.max(-r, -y), e = Math.min(r, H - 1 - y); i <= e; i++) v = op(v, a[p + i * W]); b[p] = v; }
+  return b;
+}
+function blobsAt(g, W, H, thr) {
+  const m = new Uint8Array(W * H), out = [];
+  for (let i = 0; i < m.length; i++) m[i] = g[i] > thr ? 1 : 0;
+  for (const s of components(m, W, H, true).st.slice(1)) {
+    const w = s[3] - s[1] + 1, h = s[4] - s[2] + 1;
+    if (s[0] >= 12 && w / h > 0.5 && w / h < 2 && s[0] / (w * h) > 0.6) out.push({ a: s[0], x: s[5] / s[0], y: s[6] / s[0], q: s[0] / (w * h) * Math.min(w / h, h / w) });
+  }
+  return out;
+}
+/* Paper colour around a clicked point: median encoded RGB (0..1) in a small disc, and the
+ * fraction of clipped pixels. */
+function samplePaper(img, x, y, rad) {
+  const ch = [[], [], []], step = Math.max(1, Math.floor(rad / 25));
+  let clip = 0, n = 0;
+  for (let v = -rad; v <= rad; v += step) for (let u = -rad; u <= rad; u += step) {
+    const X = Math.round(x + u), Y = Math.round(y + v);
+    if (u * u + v * v > rad * rad || X < 0 || Y < 0 || X >= img.width || Y >= img.height) continue;
+    const i = 4 * (Y * img.width + X);
+    for (let c = 0; c < 3; c++) ch[c].push(img.data[i + c]);
+    if (Math.max(img.data[i], img.data[i + 1], img.data[i + 2]) >= 253) clip++;
+    n++;
+  }
+  if (!n) return null;
+  return { rgb: ch.map(c => median(c) / 255), clipped: clip / n };
+}
+function bilinear(img, x, y, out) {
+  x = clamp(x, 0, img.width - 1.001); y = clamp(y, 0, img.height - 1.001);
+  const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, W = img.width, d = img.data;
+  const i = 4 * (y0 * W + x0), j = i + 4 * W;
+  for (let c = 0; c < 3; c++) out[c] = ((d[i + c] * (1 - fx) + d[i + 4 + c] * fx) * (1 - fy) + (d[j + c] * (1 - fx) + d[j + 4 + c] * fx) * fy) / 255;
+}
+/* Median colour of every patch, relative to the white paper (taken as 90 % reflecting).
+ * Returns { cells:[row][col] = {lab, spread}, thumbs } ; thumbs = rectified photo rows (RGBA). */
+function extractGrid(img, design, marks, paperRgb) {
+  const G = gridGeom(design), T = homography(G.marks, marks);
+  if (!T) throw new Error('The four corners do not form a grid outline.');
+  const gain = paperRgb.map(v => 0.9 / Math.max(dec(v), 1e-6)), n = 18, half = design.patch * 0.3, px = [0, 0, 0];
+  const cells = design.rows.map((_, r) => design.freqs.map((_, c) => {
+    const [cx, cy] = G.cell(r, c), X = [], Y = [], Z = [], M = RGB2XYZ50;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      bilinear(img, ...T(cx + ((i + 0.5) / n * 2 - 1) * half, cy + ((j + 0.5) / n * 2 - 1) * half), px);
+      const R = dec(px[0]) * gain[0], g = dec(px[1]) * gain[1], B = dec(px[2]) * gain[2];
+      X.push(M[0][0] * R + M[0][1] * g + M[0][2] * B); Y.push(M[1][0] * R + M[1][1] * g + M[1][2] * B); Z.push(M[2][0] * R + M[2][1] * g + M[2][2] * B);
+    }
+    const lab = xyzToLab(median(X), median(Y), median(Z));
+    const de = X.map((x, i) => { const l = xyzToLab(x, Y[i], Z[i]); return hyp(l[0] - lab[0], l[1] - lab[1], l[2] - lab[2]); }).sort((a, b) => a - b);
+    return { lab, spread: percentileSorted(de, 75) };
+  }));
+  const ppm = 10, tw = Math.round(G.W * ppm), th = Math.round(design.pitch * ppm);
+  const thumbs = design.rows.map((_, r) => {
+    const t = new Uint8ClampedArray(tw * th * 4), x0 = G.cell(r, 0)[0] - design.pitch / 2, y0 = G.cell(r, 0)[1] + design.pitch / 2;
+    for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) {
+      bilinear(img, ...T(x0 + (i + 0.5) / ppm, y0 - (j + 0.5) / ppm), px);
+      const k = 4 * (j * tw + i);
+      t[k] = px[0] * 255; t[k + 1] = px[1] * 255; t[k + 2] = px[2] * 255; t[k + 3] = 255;
+    }
+    return { width: tw, height: th, data: t };
+  });
+  return { cells, thumbs };
+}
+/* How good a row is for images: share of the hue circle it reaches, weighted by saturation. */
+function rowScore(labs) {
+  const N = 24, bin = new Float64Array(N);
+  let cmax = 0;
+  const add = l => {
+    const C = hyp(l[1], l[2]), h = Math.floor(((Math.atan2(l[2], l[1]) / (2 * Math.PI)) + 1) % 1 * N) % N;
+    cmax = Math.max(cmax, C);
+    if (C >= 8) bin[h] = Math.max(bin[h], Math.min(1, C / 30));
+  };
+  labs.forEach((l, i) => {                               // walk between neighbours: the colours in between are reachable
+    add(l);
+    if (i) for (let t = 0.125; t < 1; t += 0.125) add(l.map((v, k) => labs[i - 1][k] * (1 - t) + v * t));
+  });
+  return { span: bin.reduce((a, b) => a + b, 0) / N, vivid: cmax };
+}
+
+// ------------------------------------------------------------------ colour curve (frequency -> Lab)
+function cholesky(A, n) {
+  const L = new Float64Array(n * n);
+  for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) {
+    let s = A[i * n + j];
+    for (let k = 0; k < j; k++) s -= L[i * n + k] * L[j * n + k];
+    if (i === j) { if (s <= 0) return null; L[i * n + i] = Math.sqrt(s); } else L[i * n + j] = s / L[j * n + j];
+  }
+  return L;
+}
+function cholSolve(L, n, b) {
+  const x = Float64Array.from(b);
+  for (let i = 0; i < n; i++) { for (let k = 0; k < i; k++) x[i] -= L[i * n + k] * x[k]; x[i] /= L[i * n + i]; }
+  for (let i = n - 1; i >= 0; i--) { for (let k = i + 1; k < n; k++) x[i] -= L[k * n + i] * x[k]; x[i] /= L[i * n + i]; }
+  return x;
+}
+function nelderMead(f, x0, step, iters) {
+  const n = x0.length;
+  let S = [x0, ...x0.map((_, i) => x0.map((v, j) => j === i ? v + step[j] : v))].map(x => ({ x, y: f(x) }));
+  for (let it = 0; it < iters; it++) {
+    S.sort((a, b) => a.y - b.y);
+    if (S[n].y - S[0].y < 1e-7) break;
+    const c = x0.map((_, j) => S.slice(0, n).reduce((s, p) => s + p.x[j], 0) / n), at = t => { const x = c.map((v, j) => v + t * (S[n].x[j] - v)); return { x, y: f(x) }; };
+    const r = at(-1);
+    if (r.y < S[0].y) { const e = at(-2); S[n] = e.y < r.y ? e : r; }
+    else if (r.y < S[n - 1].y) S[n] = r;
+    else { const k = at(r.y < S[n].y ? -0.5 : 0.5); if (k.y < Math.min(r.y, S[n].y)) S[n] = k; else S = S.map((p, i) => i ? (x => ({ x, y: f(x) }))(p.x.map((v, j) => (v + S[0].x[j]) / 2)) : p); }
+  }
+  S.sort((a, b) => a.y - b.y);
+  return S[0];
+}
+/* Smooth curve through the measured patches of one row: Gaussian-process regression on log
+ * frequency (same model as the Python program; the noise level is learned from the data). */
+function fitCurve(points) {
+  const P = points.filter(p => !p.excluded), n = P.length;
+  if (n < 6) throw new Error('At least 6 patches are needed to fit the colors.');
+  const x = P.map(p => Math.log(p.f)), mx = x.reduce((a, b) => a + b) / n, sx = Math.sqrt(x.reduce((s, v) => s + (v - mx) ** 2, 0) / n) || 1;
+  const xn = x.map(v => (v - mx) / sx), ym = [0, 1, 2].map(k => P.reduce((s, p) => s + p.lab[k], 0) / n);
+  const ys = [0, 1, 2].map(k => Math.sqrt(P.reduce((s, p) => s + (p.lab[k] - ym[k]) ** 2, 0) / n) || 1);
+  const Y = [0, 1, 2].map(k => P.map(p => (p.lab[k] - ym[k]) / ys[k]));
+  const lim = [[Math.log(1e-2), Math.log(1e3)], [Math.log(5e-2), Math.log(1e4)], [Math.log(1e-5), 0]];
+  const build = t => {
+    const [c, l, w] = t.map((v, i) => Math.exp(clamp(v, ...lim[i]))), K = new Float64Array(n * n);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) K[i * n + j] = c * Math.exp(-0.5 * ((xn[i] - xn[j]) / l) ** 2) + (i === j ? w + 1e-10 : 0);
+    return { c, l, L: cholesky(K, n) };
+  };
+  const nll = t => {
+    const { L } = build(t);
+    if (!L) return 1e9;
+    let s = 0;
+    for (const y of Y) { const a = cholSolve(L, n, y); for (let i = 0; i < n; i++) s += 0.5 * y[i] * a[i]; }
+    for (let i = 0; i < n; i++) s += 3 * Math.log(L[i * n + i]);
+    return s + t.reduce((q, v, i) => q + Math.max(0, lim[i][0] - v, v - lim[i][1]) ** 2, 0);
+  };
+  let best = null;
+  for (const s of [[0, 0, -3], [1, -1, -5], [1, -1.5, -2]]) { const r = nelderMead(nll, s, [1, 0.7, 1], 220); if (!best || r.y < best.y) best = r; }
+  const { c, l, L } = build(best.x), al = Y.map(y => cholSolve(L, n, y));
+  const predict = f => {
+    const u = (Math.log(f) - mx) / sx, out = [0, 0, 0];
+    for (let i = 0; i < n; i++) { const k = c * Math.exp(-0.5 * ((u - xn[i]) / l) ** 2); for (let q = 0; q < 3; q++) out[q] += k * al[q][i]; }
+    return out.map((v, q) => v * ys[q] + ym[q]);
+  };
+  let err = 0;                                          // leave-one-out error, closed form
+  for (let i = 0; i < n; i++) {
+    const e = new Float64Array(n); e[i] = 1;
+    const kii = cholSolve(L, n, e)[i];
+    err += deltaE2000(P[i].lab, P[i].lab.map((v, q) => v - al[q][i] / kii * ys[q]));
+  }
+  const fs = P.map(p => p.f);
+  return { predict, err: err / n, fmin: Math.min(...fs), fmax: Math.max(...fs) };
+}
+const GREY_C = 8;
+/* The reachable settings, sorted by frequency. sub = 4: quarter steps between the controller's
+ * whole-tick frequencies, made by alternating the two neighbours from scan line to scan line. */
+/* Screen only: steel looks more colorful by eye than its measured colors do on a monitor. Matching and
+ * laser output use lab, never this. */
+const SHOW_SATURATION = 1.25;
+function makePalette(colors, tick, fine) {
+  const m = fitCurve(colors.points), sub = fine ? 4 : 1, hi = ticksOf(m.fmin, tick), lo = ticksOf(m.fmax, tick);
+  const n = (hi - lo) * sub + 1, q = new Float64Array(n), f = new Float64Array(n), lab = [];
+  for (let i = 0; i < n; i++) { q[i] = hi - i / sub; f[i] = tick / q[i]; lab.push(m.predict(f[i])); }
+  const gain = displayGain(lab), rgb = lab.map(l => labToRgb8(l, gain));
+  const show = lab.map(l => labToRgb8([l[0], l[1] * SHOW_SATURATION, l[2] * SHOW_SATURATION], gain).map(v => clamp(v || 0, 0, 255)));
+  return { n, q, f, lab, rgb, show, gain, gap: hueGap(lab), err: m.err };
+}
+function nearestF(f, v) {                               // index of the nearest value in sorted f
+  let a = 0, b = f.length - 1;
+  while (b - a > 1) { const m = (a + b) >> 1; if (f[m] <= v) a = m; else b = m; }
+  return v - f[a] <= f[b] - v ? a : b;
+}
+/* Largest arc of hues the palette lacks: {lo, hi, lo/hi anchor hues}, or null. */
+function hueGap(lab, minGap = 60, reach = 35) {
+  const hue = l => (Math.atan2(l[2], l[1]) * 180 / Math.PI + 360) % 360, C = lab.map(l => hyp(l[1], l[2]));
+  const sel = lab.map((l, i) => ({ h: hue(l), C: C[i] })).filter(o => o.C >= GREY_C), h = sel.map(o => o.h).sort((a, b) => a - b);
+  if (h.length < 2) return null;
+  let k = 0, g = -1;
+  h.forEach((v, i) => { const d = (i + 1 < h.length ? h[i + 1] : h[0] + 360) - v; if (d > g) { g = d; k = i; } });
+  if (g < minGap) return null;
+  const lo = h[k], hi = h[(k + 1) % h.length];
+  const anchor = (e, s) => { let b = null; for (const o of sel) if (((o.h - e) * s % 360 + 360) % 360 <= reach && (!b || o.C > b.C)) b = o; return b ? b.h : e; };
+  return { lo, hi, alo: anchor(lo, -1), ahi: anchor(hi, 1) };
+}
+
+// ------------------------------------------------------------------ image pipeline
+function resizeToLab(img, W) {                          // Lanczos in linear light (as PIL), then Lab
+  const H = Math.max(1, pyRound(img.height * W / img.width)), w = img.width, h = img.height, d = img.data;
+  const weights = (nin, nout) => {
+    const s = nin / nout, fs = Math.max(1, s), sup = 3 * fs, out = [];
+    const L = t => t === 0 ? 1 : Math.abs(t) >= 3 ? 0 : 3 * Math.sin(Math.PI * t) * Math.sin(Math.PI * t / 3) / (Math.PI * t) ** 2;
+    for (let i = 0; i < nout; i++) {
+      const c = (i + 0.5) * s, a = Math.max(0, Math.trunc(c - sup + 0.5)), b = Math.min(nin, Math.trunc(c + sup + 0.5)), k = new Float32Array(b - a);
+      let t = 0;
+      for (let x = a; x < b; x++) t += k[x - a] = L((x - c + 0.5) / fs);
+      for (let x = 0; x < k.length; x++) k[x] /= t;
+      out.push([a, k]);
+    }
+    return out;
+  };
+  const wx = weights(w, W), wy = weights(h, H), tmp = new Float32Array(W * h * 3), row = new Float32Array(w * 3);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0, i = y * w * 4; x < w; x++, i += 4) {  // transparent areas are white
+      const A = d[i + 3] / 255;
+      for (let c = 0; c < 3; c++) row[3 * x + c] = DEC8[d[i + c]] * A + 1 - A;
+    }
+    for (let x = 0; x < W; x++) {
+      const [a, k] = wx[x]; let r = 0, g = 0, b = 0;
+      for (let j = 0, p = 3 * a; j < k.length; j++, p += 3) { r += row[p] * k[j]; g += row[p + 1] * k[j]; b += row[p + 2] * k[j]; }
+      const o = 3 * (y * W + x); tmp[o] = r; tmp[o + 1] = g; tmp[o + 2] = b;
+    }
+  }
+  const lab = new Float32Array(W * H * 3), acc = new Float32Array(W * 3);
+  for (let y = 0; y < H; y++) {
+    acc.fill(0);
+    const [a, k] = wy[y];
+    for (let j = 0; j < k.length; j++) for (let x = 0, p = (a + j) * W * 3; x < 3 * W; x++) acc[x] += tmp[p + x] * k[j];
+    for (let x = 0; x < W; x++) {
+      const l = linToLab(clamp(acc[3 * x], 0, 1), clamp(acc[3 * x + 1], 0, 1), clamp(acc[3 * x + 2], 0, 1));
+      lab.set(l, 3 * (y * W + x));
+    }
+  }
+  return { lab, W, H };
+}
+function gaussLab(lab, W, H, sigma) {                   // scipy's gaussian_filter (reflecting border)
+  if (sigma <= 0) return lab;
+  const r = Math.trunc(4 * sigma + 0.5), k = new Float64Array(2 * r + 1);
+  let s = 0;
+  for (let i = -r; i <= r; i++) s += k[i + r] = Math.exp(-0.5 * (i / sigma) ** 2);
+  for (let i = 0; i < k.length; i++) k[i] /= s;
+  const refl = (i, n) => { const p = 2 * n; i = ((i % p) + p) % p; return i < n ? i : p - 1 - i; };
+  const run = (src, nLines, n, stepLine, step) => {
+    const out = new Float32Array(src.length), ix = new Int32Array(n + 2 * r);
+    for (let i = 0; i < ix.length; i++) ix[i] = refl(i - r, n) * step;
+    for (let l = 0; l < nLines; l++) for (let i = 0, base = l * stepLine; i < n; i++) {
+      let a = 0, b = 0, c = 0;
+      for (let j = 0; j <= 2 * r; j++) { const p = base + ix[i + j], w = k[j]; a += src[p] * w; b += src[p + 1] * w; c += src[p + 2] * w; }
+      const o = base + i * step; out[o] = a; out[o + 1] = b; out[o + 2] = c;
+    }
+    return out;
+  };
+  return run(run(lab, W, H, 3, 3 * W), H, W, 3 * W, 3);
+}
+const warpTarget = (pal, khz, anchor) => {
+  if (!(khz > 0)) return anchor;
+  const l = pal.lab[nearestF(pal.f, khz)];
+  return (Math.atan2(l[2], l[1]) * 180 / Math.PI + 360) % 360;
+};
+/* Image colours -> palette index, hue first (see the Python "match" mapping). */
+function matchPalette(src, W, H, Ls, pal, o) {
+  const N = W * H, idx = new Uint16Array(N), n = pal.n, pL = new Float64Array(n), pa = new Float64Array(n), pb = new Float64Array(n), pc = new Float64Array(n);
+  let Lmin = Infinity, Lmax = -Infinity, cmax = 1, anyCol = false;
+  pal.lab.forEach((l, i) => { pL[i] = l[0]; pa[i] = l[1]; pb[i] = l[2]; pc[i] = hyp(l[1], l[2]); Lmin = Math.min(Lmin, l[0]); Lmax = Math.max(Lmax, l[0]); cmax = Math.max(cmax, pc[i]); if (pc[i] >= GREY_C) anyCol = true; });
+  const s0 = percentileSorted(Ls, 0.5), s1 = percentileSorted(Ls, 99.5), rm = s1 - s0 > 1e-3 ? o.lightnessRemap : 0, sl = rm ? (Lmax - Lmin) / (s1 - s0) : 0;
+  const gap = o.hueCutOn ? pal.gap : null, deg = 180 / Math.PI;
+  let G = 0, tc = 0, alo = 0, ahi = 0;
+  if (gap) {
+    G = ((gap.hi - gap.lo) % 360 + 360) % 360; tc = ((o.hueCut - gap.lo) % 360 + 360) % 360 / G;
+    if (tc > 1) tc = tc - 1 > 360 / G - tc ? 0 : 1;
+    alo = warpTarget(pal, o.targetLow, gap.alo) / deg; ahi = warpTarget(pal, o.targetHigh, gap.ahi) / deg;
+  }
+  // Yellow lies just past the last gold the steel can make. Strongly colored pixels up to yellowTo degrees
+  // stay gold whatever the green settings say; dull ones (olive, foliage) go with the greens.
+  const yg = o.yellowOn ? pal.gap : null, yG = yg ? ((yg.hi - yg.lo) % 360 + 360) % 360 : 0, gold = yg ? yg.alo / deg : 0;
+  const useGrey = o.greyChroma < 100 && anyCol, wL2 = o.lightnessWeight ** 2, wC2 = o.chromaWeight ** 2;
+  let cap = 1 << 16, keys = new Int32Array(cap).fill(-1), vals = new Uint16Array(cap), used = 0;
+  const slot = k => { let p = Math.imul(k, 0x9E3779B1) >>> 0 & cap - 1; while (keys[p] !== -1 && keys[p] !== k) p = p + 1 & cap - 1; return p; };
+  for (let i = 0, j = 0; i < N; i++, j += 3) {
+    let L = src[j], a = src[j + 1] * o.saturation, b = src[j + 2] * o.saturation;
+    if (rm) L = (1 - rm) * L + rm * (Lmin + (L - s0) * sl);
+    L += o.exposure;
+    let C = Math.sqrt(a * a + b * b);
+    if (C > 1e-9) {
+      const C2 = C * (1 + o.vibrance * clamp(1 - C / cmax, 0, 1));
+      let ca = a / C, cb = b / C;
+      let keep = false;
+      if (yg) {
+        const h = (Math.atan2(b, a) * deg + 360) % 360, s = clamp((hyp(src[j + 1], src[j + 2]) - o.yellowMin) / 10 + 1, 0, 1);
+        keep = s > 0 && h > 20 && h <= 80 + (o.yellowTo - 80) * s && ((h - yg.lo) % 360 + 360) % 360 < yG;
+      }
+      if (keep) { ca = Math.cos(gold); cb = Math.sin(gold); }
+      else if (gap) {
+        const t = (((Math.atan2(b, a) * deg - gap.lo) % 360 + 360) % 360) / G;
+        if (t > 0 && t < 1) { const h = t < tc ? alo : ahi; ca = Math.cos(h); cb = Math.sin(h); }
+      }
+      a = C2 * ca; b = C2 * cb;
+    }
+    const iL = Math.round(L * 2), ia = Math.round(a * 2), ib = Math.round(b * 2);
+    const key = (clamp(iL + 256, 0, 1023) * 1024 + clamp(ia + 512, 0, 1023)) * 1024 + clamp(ib + 512, 0, 1023);
+    let p = slot(key);
+    if (keys[p] === -1) {
+      const uL = iL / 2, ua = ia / 2, ub = ib / 2, uc = Math.sqrt(ua * ua + ub * ub), noGrey = useGrey && uc >= o.greyChroma;
+      let best = 0, bd = Infinity;
+      for (let k = 0; k < n; k++) {
+        if (noGrey && pc[k] < GREY_C) continue;
+        const dL = uL - pL[k], dC = uc - pc[k], d = wL2 * dL * dL + wC2 * dC * dC + 2 * (uc * pc[k] - ua * pa[k] - ub * pb[k]);
+        if (d < bd) { bd = d; best = k; }
+      }
+      keys[p] = key; vals[p] = best;
+      if (++used > cap * 0.6) {
+        const ok = keys, ov = vals; cap *= 2; keys = new Int32Array(cap).fill(-1); vals = new Uint16Array(cap);
+        for (let q = 0; q < ok.length; q++) if (ok[q] !== -1) { const s = slot(ok[q]); keys[s] = ok[q]; vals[s] = ov[q]; }
+        p = slot(key);
+      }
+    }
+    idx[i] = vals[p];
+  }
+  return idx;
+}
+/* Paint bucket: pixels connected to the seed whose (lightly blurred) colour is close to it. */
+function fillRegion(blur, W, H, seed, tol) {
+  const x = clamp(pyRound(seed[0] * W - 0.5), 0, W - 1), y = clamp(pyRound(seed[1] * H - 0.5), 0, H - 1), s = y * W + x;
+  const L = blur[3 * s], A = blur[3 * s + 1], B = blur[3 * s + 2], t2 = tol * tol, m = new Uint8Array(W * H), st = new Int32Array(W * H);
+  const ok = p => { const i = 3 * p; return (blur[i] - L) ** 2 + (blur[i + 1] - A) ** 2 + (blur[i + 2] - B) ** 2 <= t2; };
+  let n = 0;
+  st[n++] = s; m[s] = 1;
+  while (n) {
+    const p = st[--n], X = p % W;
+    if (X > 0 && !m[p - 1] && ok(p - 1)) { m[p - 1] = 1; st[n++] = p - 1; }
+    if (X < W - 1 && !m[p + 1] && ok(p + 1)) { m[p + 1] = 1; st[n++] = p + 1; }
+    if (p >= W && !m[p - W] && ok(p - W)) { m[p - W] = 1; st[n++] = p - W; }
+    if (p < W * (H - 1) && !m[p + W] && ok(p + W)) { m[p + W] = 1; st[n++] = p + W; }
+  }
+  return m;
+}
+/* Would the settings between palette entries a and b look like in-between shades? (teal to grey:
+ * yes; red to teal: no, that passes through purple and blue) */
+function makeInbetween(pal, dev = 20) {
+  const n = pal.n, memo = new Int8Array(n * n);
+  return (a, b) => {
+    if (a > b) [a, b] = [b, a];
+    if (b - a < 2) return true;
+    const k = a * n + b;
+    if (!memo[k]) {
+      const A = pal.lab[a], d = pal.lab[b].map((v, i) => v - A[i]), dd = Math.max(d[0] ** 2 + d[1] ** 2 + d[2] ** 2, 1e-9);
+      memo[k] = 1;
+      for (let i = a + 1; i < b; i++) {
+        const e = pal.lab[i].map((v, q) => v - A[q]), t = clamp((e[0] * d[0] + e[1] * d[1] + e[2] * d[2]) / dd, 0, 1);
+        if (hyp(e[0] - t * d[0], e[1] - t * d[1], e[2] - t * d[2]) > dev) { memo[k] = -1; break; }
+      }
+    }
+    return memo[k] > 0;
+  };
+}
+/* Blend the chosen frequencies inside regions of similar colour, without crossing edges of the
+ * original (recursive domain-transform filter, Gastal & Oliveira 2011). */
+function smoothFrequency(idx, W, H, pal, guide, sigma, edge, maxKhz, filled) {
+  const N = W * H, v = new Float32Array(N), dx = new Float32Array(N), dy = new Float32Array(N), ratio = sigma / Math.max(edge, 1e-6), f = pal.f;
+  const between = filled && makeInbetween(pal);
+  for (let i = 0; i < N; i++) v[i] = f[idx[i]];
+  const dist = (p, q) => {                              // distance between neighbours; Infinity = never mix
+    if (filled && (filled[p] || filled[q]) && between(idx[p], idx[q])) return 1;
+    if (Math.abs(f[idx[p]] - f[idx[q]]) > maxKhz) return Infinity;
+    const i = 3 * p, j = 3 * q;
+    return 1 + ratio * (Math.abs(guide[i] - guide[j]) + Math.abs(guide[i + 1] - guide[j + 1]) + Math.abs(guide[i + 2] - guide[j + 2]));
+  };
+  for (let y = 0, p = 0; y < H; y++) for (let x = 0; x < W; x++, p++) { dx[p] = x ? dist(p, p - 1) : Infinity; dy[p] = y ? dist(p, p - W) : Infinity; }
+  const V = new Float32Array(N);
+  for (let it = 0; it < 3; it++) {
+    const la = -Math.SQRT2 / (sigma * Math.sqrt(3) * 2 ** (2 - it) / Math.sqrt(63));
+    for (let p = 0; p < N; p++) V[p] = Math.exp(la * dx[p]);
+    for (let y = 0; y < H; y++) {
+      const a = y * W, b = a + W;
+      for (let p = a + 1; p < b; p++) v[p] += V[p] * (v[p - 1] - v[p]);
+      for (let p = b - 2; p >= a; p--) v[p] += V[p + 1] * (v[p + 1] - v[p]);
+    }
+    for (let p = 0; p < N; p++) V[p] = Math.exp(la * dy[p]);
+    for (let p = W; p < N; p++) v[p] += V[p] * (v[p - W] - v[p]);
+    for (let p = N - W - 1; p >= 0; p--) v[p] += V[p + W] * (v[p + W] - v[p]);
+  }
+  const out = new Uint16Array(N);
+  for (let i = 0; i < N; i++) out[i] = nearestF(f, v[i]);
+  return out;
+}
+/* Lines along strong colour boundaries: thinned, short pieces dropped, drawn widthPx wide. */
+function edgeMask(lab, W, H, thr, smoothPx, widthPx, minLen) {
+  const s = gaussLab(lab, W, H, smoothPx), k = Math.max(1, Math.ceil(1.5 * smoothPx)), N = W * H, gx = new Float32Array(N), gy = new Float32Array(N);
+  const d = (p, q) => { p *= 3; q *= 3; return Math.sqrt((s[p] - s[q]) ** 2 + (s[p + 1] - s[q + 1]) ** 2 + (s[p + 2] - s[q + 2]) ** 2); };
+  for (let y = 0, p = 0; y < H; y++) for (let x = 0; x < W; x++, p++) {
+    gx[p] = d(y * W + Math.min(x + k, W - 1), y * W + Math.max(x - k, 0));
+    gy[p] = d(Math.min(y + k, H - 1) * W + x, Math.max(y - k, 0) * W + x);
+  }
+  let thin = new Uint8Array(N);
+  for (let y = 0, p = 0; y < H; y++) for (let x = 0; x < W; x++, p++) {
+    const a = gx[p], b = gy[p];
+    if (Math.max(a, b) < thr) continue;
+    thin[p] = a >= b ? +(a >= gx[x ? p - 1 : p] && a >= gx[x < W - 1 ? p + 1 : p]) : +(b >= gy[y ? p - W : p] && b >= gy[y < H - 1 ? p + W : p]);
+  }
+  if (minLen > 1) { const c = components(thin, W, H, true); for (let p = 0; p < N; p++) if (thin[p] && c.st[c.lab[p]][0] < minLen) thin[p] = 0; }
+  if (widthPx > 1) {
+    const r = (widthPx - 1) / 2 + 1e-6, R = Math.floor(r), off = [], out = new Uint8Array(N);
+    for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) if (x * x + y * y <= r * r) off.push([x, y]);
+    for (let y = 0, p = 0; y < H; y++) for (let x = 0; x < W; x++, p++) if (thin[p]) for (const [u, v] of off) { const X = x + u, Y = y + v; if (X >= 0 && Y >= 0 && X < W && Y < H) out[Y * W + X] = 1; }
+    thin = out;
+  }
+  return thin;
+}
+const IMAGE_DEFAULTS = {
+  widthMm: 40, pixelMm: 0.1, cx: 0, cy: 0,
+  lightnessRemap: 1, exposure: 0, saturation: 1, vibrance: 0.3, lightnessWeight: 0.5, chromaWeight: 0.3, greyChroma: 10,
+  hueCutOn: true, hueCut: 80, targetLow: 0, targetHigh: 620, yellowOn: true, yellowTo: 105, yellowMin: 40,
+  smoothMm: 1, smoothEdge: 15, smoothMaxKhz: 100, fineSteps: true,
+  blackOn: true, darkOn: true, darkL: 15, edgeOn: true, edgeDE: 40, edgeSmoothMm: 0.1, edgeWidthMm: 0.1, edgeLenMm: 0.5,
+};
+const BLACK_RGB = [26, 26, 28];
+/* Holds one image and recomputes only the stages whose settings changed. */
+class Pipeline {
+  constructor() { this.img = null; this.c = {}; this.gen = 0; }
+  setImage(img) { this.img = img; this.gen++; this.c = {}; }
+  stage(name, key, fn) {
+    key = JSON.stringify(key);
+    const o = this.c[name];
+    if (o && o.key === key) return o.val;
+    const val = fn();
+    this.c[name] = { key, val };
+    return val;
+  }
+  /* colors: the chosen colour set; s: image settings; fills: [{seed,tol,f}] */
+  run(colors, tick, s, fills) {
+    const t0 = Date.now(), px = s.pixelMm, Wp = Math.max(1, pyRound(s.widthMm / px));
+    const kp = [colors.points, tick, s.fineSteps], pal = this.stage('pal', kp, () => makePalette(colors, tick, s.fineSteps));
+    const base = this.stage('lab', [this.gen, Wp], () => {
+      const r = resizeToLab(this.img, Wp), L = new Float32Array(r.W * r.H);
+      for (let i = 0; i < L.length; i++) L[i] = r.lab[3 * i];
+      r.Ls = L.sort();
+      return r;
+    });
+    const { lab, W, H } = base, kb = [this.gen, Wp];
+    const km = [kb, kp, s.lightnessRemap, s.exposure, s.saturation, s.vibrance, s.lightnessWeight, s.chromaWeight, s.greyChroma, s.hueCutOn, s.hueCut, s.targetLow, s.targetHigh, s.yellowOn, s.yellowTo, s.yellowMin];
+    const matched = this.stage('match', km, () => matchPalette(lab, W, H, base.Ls, pal, s));
+    const kf = [km, fills.map(f => [f.seed, f.tol, f.f])];
+    const filled = this.stage('fill', kf, () => {
+      if (!fills.length) return { idx: matched, mask: null };
+      const idx = matched.slice(), mask = new Uint8Array(W * H), bl = this.blur1(kb);
+      for (const fl of fills) { const m = fillRegion(bl, W, H, fl.seed, fl.tol), v = nearestF(pal.f, fl.f); for (let i = 0; i < m.length; i++) if (m[i]) { idx[i] = v; mask[i] = 1; } }
+      return { idx, mask };
+    });
+    const idx = this.stage('smooth', [kf, px, s.smoothMm, s.smoothEdge, s.smoothMaxKhz], () => s.smoothMm > 0
+      ? smoothFrequency(filled.idx, W, H, pal, lab, s.smoothMm / px, s.smoothEdge, s.smoothMaxKhz, filled.mask) : filled.idx);
+    const mask = this.stage('black', [kb, px, s.blackOn, s.darkOn, s.darkL, s.edgeOn, s.edgeDE, s.edgeSmoothMm, s.edgeWidthMm, s.edgeLenMm], () => {
+      if (!s.blackOn || (!s.darkOn && !s.edgeOn)) return null;
+      const m = s.edgeOn ? edgeMask(lab, W, H, s.edgeDE, s.edgeSmoothMm / px, Math.max(1, pyRound(s.edgeWidthMm / px)), s.edgeLenMm / px) : new Uint8Array(W * H);
+      if (s.darkOn) for (let i = 0; i < m.length; i++) if (lab[3 * i] < s.darkL) m[i] = 1;
+      return m.includes(1) ? m : null;
+    });
+    const out = new Uint8ClampedArray(W * H * 4), counts = new Uint32Array(pal.n);
+    let nb = 0;
+    for (let i = 0; i < idx.length; i++) {
+      counts[idx[i]]++;
+      const c = mask && mask[i] ? (nb++, BLACK_RGB) : pal.show[idx[i]], j = 4 * i;
+      out[j] = c[0]; out[j + 1] = c[1]; out[j + 2] = c[2]; out[j + 3] = 255;
+    }
+    return { W, H, idx: idx.slice(), mask: mask && mask.slice(), rgba: out, pal, counts, black: nb / idx.length, ms: Date.now() - t0 };
+  }
+  blur1(kb) { return this.stage('blur1', kb, () => gaussLab(this.c.lab.val.lab, this.c.lab.val.W, this.c.lab.val.H, 1)); }
+  region(seed, tol) {                                    // preview of a paint-bucket area
+    const b = this.c.lab && this.c.lab.val;
+    return b ? { W: b.W, H: b.H, mask: fillRegion(this.blur1(JSON.parse(this.c.lab.key)), b.W, b.H, seed, tol) } : null;
+  }
+}
+
+// ------------------------------------------------------------------ laser jobs
+/* A job is { name, bbox, passes:[pass] }. A pass is { lines(): iterator of lines, nLines, ... };
+ * a line is { y, segs:[[x0, x1, setting]] } in mm, drawn in order with the laser on, where setting =
+ * { power, ticks, pulse, speed }. Gaps between segments are crossed at scan speed, laser off. */
+const TIMING = { laserOn: 100, laserOff: 100, polygon: 100, end: 100, jumpSpeed: 4000, jumpDelayMin: 200, jumpDelayMax: 400, jumpDelayDist: 1, openMo: 8000, lineEnd: 100, runIn: 0.3 };
+const jumpDelay = (t, dist) => dist <= 0 ? 0 : t.jumpDelayMin + Math.min(1, dist / t.jumpDelayDist) * (t.jumpDelayMax - t.jumpDelayMin);
+
+function lineLayout(extent, h) {                        // centred line positions from the top edge
+  const n = Math.floor(extent / h + 1e-9);
+  return { n, at: k => (extent - (n - 1) * h) / 2 + k * h };
+}
+const flip = segs => segs.map(([a, b, s]) => [b, a, s]).reverse();
+
+function squaresPass(rects, setting, interval) {        // filled rectangles, back and forth
+  const L = rects.map(r => lineLayout(r[3] - r[1], interval));
+  return {
+    label: 'marks', nLines: L.reduce((s, l) => s + Math.max(1, l.n), 0),
+    *lines() {
+      for (let i = 0; i < rects.length; i++) for (let k = 0; k < L[i].n; k++) {
+        const [x0, , x1, y1] = rects[i], y = y1 - L[i].at(k);
+        yield { y, segs: k % 2 ? [[x1, x0, setting]] : [[x0, x1, setting]] };
+      }
+    },
+  };
+}
+const sq = (x, y, h) => [x - h, y - h, x + h, y + h];
+
+function gridJob(d, black, tick) {
+  const G = gridGeom(d), g = (d.pitch - d.patch) / 2, res = 0.05, left = (d.cx || 0) - G.W / 2, top = (d.cy || 0) + G.H / 2;
+  const marks = squaresPass([...G.marks.map(m => sq(m[0], m[1], d.mark / 2)), sq(G.dot[0], G.dot[1], G.dotSize / 2)],
+    { power: black.power, ticks: ticksOf(black.freq, tick), pulse: black.pulse, speed: black.speed }, black.interval);
+  const lay = lineLayout(G.H, d.interval), segs = d.rows.map(r => d.freqs.map((f, c) => [left + c * d.pitch + g, left + c * d.pitch + g + d.patch,
+    { power: r.power, ticks: ticksOf(f, tick), pulse: r.pulse, speed: d.speed }]));
+  const rp = Math.round(d.pitch / res), a = Math.round(g / res), b = Math.round((g + d.patch) / res);
+  const grid = {
+    label: 'patches', nLines: lay.n,
+    *lines() {
+      for (let k = 0; k < lay.n; k++) {
+        const c = lay.at(k), pr = Math.floor(c / res), r = Math.min(d.rows.length - 1, Math.floor(pr / rp)), q = pr - r * rp;
+        if (q < a || q >= b) continue;
+        yield { y: top - c, segs: d.bidir && k % 2 ? flip(segs[r]) : segs[r] };
+      }
+    },
+  };
+  return { name: d.name || 'Test grid', bbox: G.bbox, passes: [marks, grid] };
+}
+/* r: Pipeline result, s: image settings, colors: colour set, black: black-pass recipe */
+function imageJob(r, s, colors, black, tick, name) {
+  const { W, H, idx, mask } = r, px = s.pixelMm, left = s.cx - W * px / 2, top = s.cy + H * px / 2, q = r.pal.q;
+  const setOf = new Map(), setting = t => { let o = setOf.get(t); if (!o) setOf.set(t, o = { power: colors.power, ticks: t, pulse: colors.pulse, speed: colors.speed }); return o; };
+  const pass = (label, interval, bidir, phases, rowSegs) => {
+    const lay = lineLayout(H * px, interval);
+    return {
+      label, nLines: lay.n, interval, rowSegs,
+      *lines() {
+        let row = -1, cache = [];
+        for (let k = 0; k < lay.n; k++) {
+          const c = lay.at(k), rr = Math.min(Math.floor(c / px), H - 1);
+          if (rr !== row) { row = rr; cache = []; }
+          const ph = k % phases, segs = cache[ph] || (cache[ph] = rowSegs(rr, ph));
+          if (segs.length) yield { y: top - c, segs: bidir && k % 2 ? flip(segs) : segs };
+        }
+      },
+    };
+  };
+  const colour = pass('colours', colors.interval, colors.bidir, s.fineSteps ? 4 : 1, (y, ph) => {
+    const out = [], ticks = i => { const v = q[i], b = Math.floor(v); return b + (ph < Math.round((v - b) * 4) ? 1 : 0); };
+    for (let x = 0, a = 0, t = ticks(idx[y * W]); x < W; x++) {
+      const u = x + 1 < W ? ticks(idx[y * W + x + 1]) : -1;
+      if (u !== t) { out.push([left + a * px, left + (x + 1) * px, setting(t)]); a = x + 1; t = u; }
+    }
+    return out;
+  });
+  const passes = [colour];
+  if (mask) {
+    const bs = { power: black.power, ticks: ticksOf(black.freq, tick), pulse: black.pulse, speed: black.speed };
+    passes.push(pass('black', black.interval, colors.bidir, 1, y => {
+      const out = [];
+      for (let x = 0; x < W; x++) if (mask[y * W + x]) { const a = x; while (x < W && mask[y * W + x]) x++; out.push([left + a * px, left + x * px, bs]); }
+      return out;
+    }));
+  }
+  return { name, bbox: [left, top - H * px, left + W * px, top], passes, imageRows: H, pixelMm: px };
+}
+/* Estimated seconds and number of setting changes. Image passes are costed one pixel row at a time. */
+function estimateJob(job, t = TIMING) {
+  let sec = 0, changes = 0, pulse = null, last = null, ticks = null;
+  const addLine = (segs, times) => {
+    const a = segs[0], b = segs[segs.length - 1], v = a[2].speed, j = last === null ? 0 : 0.002;
+    let us = (Math.abs(b[1] - a[0]) + t.runIn) / v * 1e6 + segs.length * (t.laserOff) + t.laserOn * segs.length + t.lineEnd + (t.runIn + j) / t.jumpSpeed * 1e6 + jumpDelay(t, t.runIn);
+    if (segs.length > 1) for (let i = 1; i < segs.length; i++) if (Math.abs(segs[i][0] - segs[i - 1][1]) < 1e-9) us -= t.laserOn + t.laserOff;
+    for (const s of segs) { if (s[2].ticks !== ticks) { changes += times; ticks = s[2].ticks; } if (s[2].pulse !== pulse) { sec += 0.108; pulse = s[2].pulse; } }
+    sec += us * 1e-6 * times; last = b[1];
+  };
+  for (const p of job.passes) {
+    if (p.rowSegs) { const per = p.nLines / job.imageRows; for (let y = 0; y < job.imageRows; y++) { const g = p.rowSegs(y, 0); if (g.length) addLine(g, per); } }
+    else for (const l of p.lines()) addLine(l.segs, 1);
+  }
+  return { seconds: sec, changes: Math.round(changes) };
+}
+
+// ------------------------------------------------------------------ BJJCZ (EZCAD2 / LMC) driver
+/* Protocol after meerk40t's balormk (MIT); pulse-width sequence, speed units, delays and start-up
+ * values from a USB capture of LightBurn driving a GM100 with a JPT M7. */
+const LC = { jump: 0x8001, end: 0x8002, delay: 0x8004, mark: 0x8005, jumpSpeed: 0x8006, laserOn: 0x8007, laserOff: 0x8008, markSpeed: 0x800C, jumpDelay: 0x800D,
+  polygon: 0x800F, port: 0x8011, current: 0x8012, period: 0x801B, openMo: 0x8021, pulseWidth: 0x8026, ready: 0x8051 };
+const CC = { EnableLaser: 4, ExecuteList: 5, PwmPulseWidth: 6, GetVersion: 7, GetSerial: 9, WriteCorLine: 0x10, ResetList: 0x12, WriteCorTable: 0x15, ControlMode: 0x16,
+  DelayMode: 0x17, EndOfList: 0x19, FirstPulseKiller: 0x1A, LaserMode: 0x1B, Timing: 0x1C, Standby: 0x1D, PwmHalfPeriod: 0x1E, StopExecute: 0x1F, WritePort: 0x21,
+  Analog1: 0x22, Fpk2: 0x2E, Config1: 0x2F, Config2: 0x30, FlyRes: 0x32, SetMo: 0x33, EnableZ: 0x3A, Reset: 0x40 };
+const PACKET = 0xC00, LIST_NOP = 0x8002;
+
+function toGalvo(m, x, y) {
+  x = x * m.scaleX + (m.offsetX || 0); y = y * m.scaleY + (m.offsetY || 0);
+  if (m.rotate) { const r = m.rotate * Math.PI / 180; [x, y] = [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r)]; }
+  if (m.flipX) x = -x;
+  if (m.flipY) y = -y;
+  if (m.swapXY) [x, y] = [y, x];
+  const s = 0xFFFF / m.fieldMm;
+  return [pyRound(0x8000 + x * s), pyRound(0x8000 + y * s)];
+}
+/* Builds the board's command list, 256 commands to a packet. */
+class ListWriter {
+  constructor(m) { this.m = m; this.t = m.timing; this.full = []; this.st = {}; this.last = [0x8000, 0x8000]; this.marked = false; this.fresh(); }
+  fresh() {
+    this.buf = new Uint16Array(PACKET / 2);
+    for (let i = 0; i < this.buf.length; i += 6) this.buf[i] = LIST_NOP;
+    this.i = 0;
+  }
+  w(c, a = 0, b = 0, d = 0, e = 0) {
+    const B = this.buf, i = this.i;
+    B[i] = c; B[i + 1] = a; B[i + 2] = b; B[i + 3] = d; B[i + 4] = e; B[i + 5] = 0;
+    if ((this.i += 6) >= B.length) this.flush();
+  }
+  flush() { if (this.i) { this.full.push(new Uint8Array(this.buf.buffer)); this.fresh(); } }
+  take() { const p = this.full; this.full = []; return p; }
+  once(c, v) { if (this.st[c] !== v) { this.st[c] = v; this.w(c, v); } }
+  speed(c, mms) { this.once(c, Math.min(0xFFFF, Math.abs(Math.trunc(mms * this.m.speedUnits)))); }
+  params(p) {
+    const t = this.t;
+    if (this.st.pw !== p.pulse) {                       // pulse width changes with the oscillator closed
+      this.st.pw = p.pulse;
+      this.w(LC.openMo, 0); this.w(LC.pulseWidth, 0, p.pulse); this.w(LC.delay, 10000); this.w(LC.openMo, 1); this.w(LC.delay, Math.trunc(t.openMo / 10));
+    }
+    this.once(LC.period, p.ticks);
+    this.once(LC.current, pyRound(clamp(p.power, 0, 100) * 0xFFF / 100));
+    this.speed(LC.markSpeed, p.speed);
+    this.once(LC.laserOn, t.laserOn); this.once(LC.laserOff, t.laserOff); this.once(LC.polygon, pyRound(t.polygon / 10));
+  }
+  move(c, g) {
+    const d = hyp(g[0] - this.last[0], g[1] - this.last[1]);
+    if (d) { this.w(c, g[0], g[1], 0, Math.min(0xFFFF, pyRound(d))); this.last = g; }
+    return d;
+  }
+  jump(g) {                                             // travel: jump speed and settling delay
+    const d = hyp(g[0] - this.last[0], g[1] - this.last[1]), t = this.t;
+    if (!d) return;
+    if (this.marked && t.lineEnd) this.w(LC.delay, Math.trunc(t.lineEnd / 10));
+    this.speed(LC.jumpSpeed, t.jumpSpeed);
+    this.once(LC.jumpDelay, pyRound(jumpDelay(t, d / (0xFFFF / this.m.fieldMm)) / 10));
+    this.move(LC.jump, g); this.marked = false;
+  }
+  glide(g) {                                            // laser off at scan speed, mirrors never slow down
+    if (g[0] === this.last[0] && g[1] === this.last[1]) return;
+    this.once(LC.jumpSpeed, this.st[LC.markSpeed]);
+    this.once(LC.jumpDelay, 0);
+    this.move(LC.jump, g); this.marked = false;
+  }
+  line(l) {
+    let end = null;
+    for (const [x0, x1, p] of l.segs) {
+      this.params(p);
+      if (end === null) {
+        const dir = Math.sign(x1 - x0), r = toGalvo(this.m, x0 - this.t.runIn * dir, l.y), ok = v => v >= 0 && v <= 0xFFFF;
+        if (this.t.runIn > 0 && ok(r[0]) && ok(r[1])) { this.jump(r); this.glide(toGalvo(this.m, x0, l.y)); } else this.jump(toGalvo(this.m, x0, l.y));
+      } else if (x0 !== end) this.glide(toGalvo(this.m, x0, l.y));
+      if (this.move(LC.mark, toGalvo(this.m, x1, l.y))) this.marked = true;
+      end = x1;
+    }
+  }
+}
+function* markPackets(m, job) {                         // yields {data, progress}
+  const L = new ListWriter(m), total = job.passes.reduce((s, p) => s + p.nLines, 0);
+  let done = 0, seen = 0;
+  L.w(LC.ready); L.speed(LC.jumpSpeed, m.timing.jumpSpeed);
+  for (const p of job.passes) {
+    seen = 0;
+    for (const l of p.lines()) { L.line(l); seen++; for (const d of L.take()) yield { data: d, progress: (done + seen) / total }; }
+    done += p.nLines;
+  }
+  if (L.marked && m.timing.lineEnd) L.w(LC.delay, Math.trunc(m.timing.lineEnd / 10));
+  L.w(LC.delay, Math.trunc(m.timing.end / 10));
+  L.jump([0x8000, 0x8000]);                             // park at the centre
+  L.w(LC.end); L.flush();
+  for (const d of L.take()) yield { data: d, progress: 1 };
+}
+function* framePackets(m, b, loops) {
+  const L = new ListWriter(m), pts = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].map(p => toGalvo(m, ...p));
+  L.w(LC.ready); L.w(LC.port, 1 << m.lightBit); L.speed(LC.jumpSpeed, m.timing.jumpSpeed);
+  for (let i = 0; i < loops; i++) for (const p of pts) { L.jump(p); for (const d of L.take()) yield { data: d }; }
+  L.w(LC.end); L.flush();
+  for (const d of L.take()) yield { data: d };
+}
+class Stopped extends Error {}
+/* transport: { write(Uint8Array), read(n) -> Uint8Array, close() }; sleep(ms) */
+class BjjczDriver {
+  constructor(machine, transport, sleep, log) { this.m = machine; this.io = transport; this.sleep = sleep; this.log = log || (() => {}); this.busy = false; this.stopFlag = false; this.chain = Promise.resolve(); }
+  cmd(c, a = 0, b = 0, d = 0, e = 0, f = 0, read = true) {   // one exchange at a time
+    const go = async () => {
+      await this.io.write(new Uint8Array(Uint16Array.of(c, a, b, d, e, f).buffer));
+      if (!read) return null;
+      const r = await this.io.read(8);
+      return new Uint16Array(r.buffer.slice(r.byteOffset, r.byteOffset + 8));
+    };
+    const p = this.chain.then(go);
+    this.chain = p.catch(() => {});
+    return p;
+  }
+  async init(corTable) {
+    const m = this.m, b = m.board, serial = await this.cmd(CC.GetSerial), ver = await this.cmd(CC.GetVersion);
+    await this.cmd(CC.Reset);
+    if (corTable) {
+      await this.cmd(CC.WriteCorTable, 1);
+      for (let i = 0; i < corTable.length; i += 2) await this.cmd(CC.WriteCorLine, corTable[i], corTable[i + 1], i ? 1 : 0, 0, 0, false);
+    } else await this.cmd(CC.WriteCorTable, 0);
+    await this.cmd(CC.EnableLaser);
+    await this.cmd(CC.ControlMode, b.controlMode); await this.cmd(CC.LaserMode, b.laserMode); await this.cmd(CC.DelayMode, b.delayMode); await this.cmd(CC.Timing, b.timingMode);
+    await this.cmd(CC.Standby, ...b.standby); await this.cmd(CC.FirstPulseKiller, b.firstPulseKiller); await this.cmd(CC.PwmHalfPeriod, b.pwmHalfPeriod); await this.cmd(CC.PwmPulseWidth, b.pwmPulseWidth);
+    await this.cmd(CC.Config1, b.config1); await this.cmd(CC.Config2, b.config2); await this.cmd(CC.SetMo, 0); await this.cmd(CC.Fpk2, ...b.fpk2); await this.cmd(CC.FlyRes, ...b.flyRes);
+    await this.cmd(CC.EnableZ); await this.cmd(CC.Analog1, 0x7FF); await this.cmd(CC.EnableZ);
+    await this.sleep(50);
+    return { serial: [...serial].map(v => v.toString(16).padStart(4, '0')).join(''), version: ver[1] };
+  }
+  async status() { return (await this.cmd(CC.GetVersion))[3]; }
+  check() { if (this.stopFlag) throw new Stopped(); }
+  async ready() {
+    const t0 = Date.now();
+    for (let n = 0; ; n++) {
+      this.check();
+      if (await this.status() & 0x20) return;
+      if (Date.now() - t0 > 30000) throw new Error('The controller stopped accepting data.');
+      if (n > 3) await this.sleep(4);
+    }
+  }
+  async play(packets, light, onProgress) {
+    if (this.busy) throw new Error('The laser is busy.');
+    this.busy = true; this.stopFlag = false;
+    let sent = 0, running = false;
+    try {
+      await this.cmd(CC.ResetList);
+      if (!light) { await this.cmd(CC.WritePort, 0); await this.cmd(CC.SetMo, 1); }
+      for (const p of packets) {
+        await this.ready(); this.check();
+        await this.io.write(p.data);
+        await this.cmd(CC.EndOfList, 0);
+        if (++sent > 2 && !running) { await this.cmd(CC.ExecuteList); running = true; }
+        if (onProgress) onProgress(p.progress);
+      }
+      if (!running && sent) await this.cmd(CC.ExecuteList);
+      while (await this.status() & 0x04) { this.check(); await this.sleep(10); }
+      this.check();
+      if (!light) await this.cmd(CC.SetMo, 0);
+      await this.cmd(CC.WritePort, 0);
+      return true;
+    } catch (e) {
+      try { await this.abort(); } catch (e2) { this.log('Stop command failed: ' + e2.message); if (e instanceof Stopped) throw e2; }
+      if (e instanceof Stopped) return false;
+      throw e;
+    } finally { this.busy = false; }
+  }
+  async abort() { await this.cmd(CC.StopExecute); await this.cmd(CC.SetMo, 0); await this.cmd(CC.ResetList); await this.cmd(CC.WritePort, 0); }
+  stop() { this.stopFlag = true; if (!this.busy) return this.abort(); }
+  mark(job, onProgress) { return this.play(markPackets(this.m, job), false, onProgress); }
+  frame(bbox) {                                         // about 1.5 s of red-dot outline
+    const t = this.m.timing, w = bbox[2] - bbox[0], h = bbox[3] - bbox[1], one = 2 * (w + h) / t.jumpSpeed + 2 * (jumpDelay(t, w) + jumpDelay(t, h)) * 1e-6;
+    return this.play(framePackets(this.m, bbox, Math.max(1, Math.floor(1.5 / Math.max(one, 1e-4)))), true);
+  }
+  async close() { try { if (!this.busy) { await this.cmd(CC.SetMo, 0); await this.cmd(CC.WritePort, 0); } } catch (e) { /* unplugged */ } await this.io.close(); }
+}
+/* EZCAD .cor lens file -> table of 65x65 sign-magnitude (dx, dy) words */
+function readCor(buf) {
+  const v = new DataView(buf), encw = x => { x = pyRound(x); return x >= 0 ? x : -x + 0x8000; }, out = new Uint16Array(65 * 65 * 2);
+  const name = String.fromCharCode(...new Uint16Array(buf.slice(0, 22))), float = name === 'LMC1COR_1.0', o = float ? 24 + 0x1F8 : 36, step = float ? 8 : 4;
+  if (buf.byteLength < o + out.length * step) throw new Error('This is not a lens correction (.cor) file the app can read.');
+  for (let i = 0; i < out.length; i++) out[i] = float ? encw(v.getFloat64(o + i * 8, true)) : encw(v.getInt32(o + i * 4, true));
+  return out;
+}
+
+// ------------------------------------------------------------------ known machines
+/* To support another laser: add an entry here (and a class to DRIVERS if its controller is not
+ * the EZCAD2/LMC board). The page builds its menus and limits from these entries. */
+const DRIVERS = { bjjcz: BjjczDriver };
+const MACHINES = {
+  gm100: {
+    name: 'Cloudray GM100', detail: 'JPT M7 100 W MOPA, EZCAD2 board', driver: 'bjjcz', usb: { vendorId: 0x9588, productId: 0x9899, out: 2, in: 8 },
+    tickKhz: 20000, pulses: [2, 4, 6, 9, 13, 20, 30, 45, 60, 80, 100, 150, 200, 250, 350, 500], freqMin: 1,
+    freqMax: ns => ns <= 9 ? 4000 : ns <= 30 ? 3000 : ns <= 80 ? 2000 : ns <= 200 ? 1000 : 500,
+    fieldMm: 242.6, scaleX: 0.99756, scaleY: 1, offsetX: 0, offsetY: 0, rotate: 0, swapXY: true, flipX: false, flipY: false, lens: 'builtin', lensName: 'F290 (built in)',
+    lightBit: 8, speedUnits: 0.34525, timing: TIMING,
+    board: { controlMode: 0, laserMode: 1, delayMode: 1, timingMode: 1, standby: [2000, 20, 1], firstPulseKiller: 200, pwmHalfPeriod: 3, pwmPulseWidth: 3, config1: 1, config2: 0, fpk2: [0xFFB, 1, 409, 100], flyRes: [0, 68, 1000, 24] },
+    black: { power: 30, freq: 300, pulse: 60, speed: 800, interval: 0.003 },
+    grid: { vary: 'power', powerLo: 14, powerHi: 24, nRows: 6, pulses: [4, 6, 9, 13], power: 18, pulse: 6, freqLo: 200, freqHi: 900, nCols: 30, speed: 800, interval: 0.002, patch: 1.6 },
+  },
+};
+
+return { clamp, pyRound, dec, enc, labToRgb8, linToLab, displayGain, css, deltaE2000, ticksOf, realFreq, freqCount, gridFreqs, gridGeom, importPythonGrid, homography, upright, orderCorners, detectMarks,
+  samplePaper, extractGrid, rowScore, fitCurve, makePalette, nearestF, hueGap, resizeToLab, matchPalette, smoothFrequency, edgeMask, fillRegion, IMAGE_DEFAULTS, Pipeline,
+  gridJob, imageJob, estimateJob, markPackets, framePackets, toGalvo, readCor, BjjczDriver, DRIVERS, MACHINES, TIMING };
+})();
+if (typeof module !== 'undefined') module.exports = SC;
+</script>
+<script>const DATA = {"lens":"E4jlAtKHhAKShygCUYfOARCHeQHQhiYBj4bXAE+GjAAOhkMAzYUBgI2FQ4BMhYGAC4W9gMuE9YCKhCuBSoRdgQmEjIHIg7iBiIPigUeDCIIGgyyCxoJMgoWCaoJFgoWCBIKdgsOBsoKDgcSCQoHTggGB4ILBgOqCgIDxgkCA9YIAAPaCRQD1gooA8oLPAO2CFQHlgloB3IKfAdCC5AHDgikCs4JuAqGCswKNgvkCd4I+A16CgwNEgsgDJ4INBAiCUgTngZgExIHdBJ+BIgV3gWcFTYGsBSGB8QXygDYGwoB8Bo6AwQZZgAYHIYBLBxgAkAdVANUHlAAaCNYAYAgaAaUIYQG1h84Cd4dwAjmHFgL8hsABvoZtAYCGHQFDhtEABYaHAMeFQQCKhQGATIVBgA6FfYDRhLeAk4TugFWEIYEYhFKB2oOAgZyDq4Feg9OBIYP4geOCGoKlgjqCaIJWgiqCcILsgYiCr4GcgnGBroIzgb2C9oDJgriA0oJ6gNmCPYDdggAA34JCAN6ChQDagscA1YIKAc6CTAHFgo8BuoLRAa2CFAKdglYCjIKZAnmC2wJjgh4DTIJgAzKCowMWguUD+IEoBNiBagS2gawEkoHvBGuBMQVDgXQFGIG2BeuA+QW7gDsGioB+BlaAwAYggAMHGABFB1IAiAeQAMoHzwANCBEBTwhWAVmHtwIeh1wC44YFAqmGsQFuhmEBM4YUAfiFygC9hYMAgoU/AEiFAYANhT6A0oR5gJeEsYBchOaAIoQYgeeDR4Gsg3OBcYOdgTaDxIH8guiBwYIJgoaCJ4JLgkOCEIJcgtWBc4KbgYaCYIGYgiWBpoLqgLKCr4C7gnWAwoI6gMWCAADHgkAAxoKAAMOCwAC+gv8At4I/Aa6CfwGjgr8Bl4L/AYiCPwJ3gn8CZIK/Ak+C/gI5gj4DIIJ+AwWCvgPogf4DyYE+BKiBfgSFgb0EYIH9BDiBPQUPgX0F44C9BbWA/QWFgD0GU4B8Bh+AvAYXAPwGUAA8B4sAfAfIALwHCAH8B0sBAIefAsiGSAKQhvQBWIajASCGVQHohQsBsIXDAHiFfwBAhT0ACIUBgNCEPICXhHWAX4SrgCeE3oDvgw+Bt4M8gX+DZ4FHg4+BD4O1gdeC14GfgveBZ4IVgi+CMIL3gUiCv4FegoeBcYJPgYGCF4GPgt+Am4KngKSCb4CqgjeAroIAAK+CPQCugnsAq4K4AKeC9QCggjMBl4JwAY2CrQGAgusBcoIoAmKCZQJQgqMCPILgAiaCHQMOglsD9IGYA9iB1QO6gRMEmoFQBHiBjQRUgcsELoEIBQaBRQXcgIMFr4DABYGA/QVQgDsGHoB4BhYAtQZNAPMGhgAwB8IAbQf/AKsHQAGphogCdIY0Aj6G4wEJhpUB1IVJAZ6FAQFphbwANIV6AP+EOwDJhAGAlIQ6gF+EcYAphKWA9IPWgL+DBYGJgzGBVINbgR+DgYHpgqWBtILHgX+C5oFJggOCFIIcgt+BNIKqgUmCdIFbgj+Ba4IKgXmC1ICEgp+AjIJqgJKCNICWggAAl4I7AJaCdgCUgrEAj4LrAImCJgGAgmEBdoKcAWqC1wFcghICTYJNAjuCiAIogsICE4L9AvuBOAPigXMDx4GuA6qB6QOMgSQEa4FfBEiBmQQjgdQE/YAPBdSASgWpgIUFfIDABU6A+wUdgDUGFQBwBkoAqwaCAOYGuwAhB/cAXAc0AVWGcQIihiAC8IXRAb2FhgGKhT4BWIX4ACWFtgDyhHYAv4Q5AI2EAYBahDiAJ4RtgPWDn4DCg8+Aj4P8gF2DJoEqg06B94JzgcWCloGSgreBX4LVgS2C8IH6gQmCx4EggpSBNIJigUaCL4FVgvyAYoLKgG2Cl4B1gmSAe4IygH6CAACAgjgAf4JxAHyCqQB4guIAcYIaAWmCUwFggosBVILEAUeC/AE4gjUCJ4JtAhSCpgIAgt4C6YEXA9GBTwO3gYgDm4HAA32B+QNegTEEPIFqBBmBogT0gNsEzIATBaOATAV4gIQFS4C9BRyA9QUVAC4GSABmBn0Anga0ANcG7gAPBykBA4ZaAtOFDAKjhcABc4V4AUOFMgEThe8A44SvALOEcQCChDcAUoQAACKENoDyg2mAwoOZgJKDx4Big/KAMYMbgQGDQoHRgmaBoYKHgXGCpoFBgsOBEYLegeCB9oGwgQyCgIEfglCBMIIggT+C8IBLgsCAVoKPgF6CX4Bjgi+AZ4IAAGiCNgBngmwAZIKjAGCC2QBagg8BU4JFAUmCewE+grEBMYLoASOCHgISglQCAIKKAu2BwALXgfYCwIEtA6eBYwOMgZkDb4HPA1GBBQQxgTsEDoFyBOuAqATFgN4EnYAUBXOASgVIgIAFG4C3BRQA7QVFACMGeABZBq4AjwblAMUGHgG1hUMCh4X3AVmFrwEshWkB/oQmAdCE5gCjhKgAdYRtAEeENQAahAAA7IM0gL6DZYCRg5OAY4O/gDWD6YAIgxCB2oI1gayCWIF+gniBUYKWgSOCsoH1gcuByIHigZqB94FsgQqCP4EbghGBKYLjgDWCtoA/goiARoJagEyCLYBPggAAUII0AE+CaABNgpwASYLQAEOCBAE8gjgBM4JsASiCoAEcgtMBDoIHAv6BOwLtgW8C2oGjAsWB1wKvgQsDloE/A32BcwNhgacDRIHbAyWBDwQEgUME4YB3BL2AqwSXgN8Eb4ASBUWARgUagHoFEwCuBUIA4gV0ABYGpwBKBtwAfgYTAWmFLAI9heMBEoWeAeeEWwG7hBoBkITdAGWEoQA6hGkADoQyAOODAAC4gzKAjINhgGGDjYA2g7iACoPggN+CBYG0gimBiYJKgV2CaYEygoaBB4KggduBuYGwgc+BhYHjgVmB9YEugQWCA4ETgtiAHoKsgCiCgYAvglaANIIqgDeCAAA4gjIAOIJkADWClQAxgscALIL5ACWCKwEcglwBEoKOAQaCwAH5gfIB6oEkAtmBVQLHgYcCs4G5Ap2B6wKGgR0DbYFOA1OBgAM3gbIDGYHkA/qAFQTYgEcEtYB5BJGAqwRrgN0EQoAOBRiAQAUSAHIFQACkBW8A1QWgAAcG0wA5BggBH4UUAvaEzwHNhIwBpIRMAXuEDwFShNMAKYSbAACEZADXgzAAroMAAIWDMIBcg12AM4OHgAqDsIDhgtaAuIL6gI+CHIFmgjyBPYJagRSCdoHrgY+BwoGmgZmBvIFwgc+BR4HggR6B74H1gPyBzIAIgqOAEYJ6gBiCUYAdgiiAIIIAACGCMAAggl8AHoKPABqCvwAVgu8ADoIeAQaCTgH8gX4B8IGtAeOB3QHVgQ0CxYE8ArSBbAKhgZwCjIHMAnaB+wJegSsDRYFbAyqBigMNgboD74DqA8+AGgSugEkEi4B5BGaAqQRAgNgEF4AIBREAOAU9AGcFagCXBZoAxwXLAPcF/QDZhP0BsoS7AYuEewFkhD4BPoQDAReEygDwg5QAyYNgAKKDLgB8gwAAVYMtgC6DWYAHg4KA4IKogLqCzYCTgvCAbIIQgUWCL4EegkuB+IFlgdGBfoGqgZSBg4GogVyBu4E1gcuBD4HageiA5oHBgPGBmoD6gXOAAIJNgAWCJoAIggAACYIuAAiCWwAGgokAAoK3AP2B5QD3gRIB74FAAeaBbgHbgZsBzoHJAcGB9wGxgSUCoYFSAo6BgAJ7ga4CZoHbAk+BCQM3gTcDHYFlAwKBkgPlgMADxoDuA6aAGwSFgEkEYoB3BD2ApAQWgNIEEQAABToALgVmAFsFkwCJBcIAtwXyAJWE5gFxhKcBTIRqASeELwEChPcA3oPBALmDjQCUg1wAcIMsAEuDAAAmgyuAAoNVgN2CfIC4gqGAlILEgG+C5YBKggSBJYIhgQGCPIHcgVWBt4FsgZOBgoFugZWBSYGngSWBtoEAgcSB24DQgbaA2oGSgOOBbYDpgUiA7oEkgPCBAADxgSwA8YFYAO+BgwDrga8A5oHbAOCBBwHYgTMBz4FeAcWBigG5gbYBrIHiAZ6BDgKOgTkCfIFlAmmBkQJVgb0CQIHpAiiBFAMQgUAD9oBsA9qAmAO9gMQDn4DvA3+AGwRdgEcEOoBzBBWAngQQAMoEOAD2BGEAIgWMAE4FuQB5BecAVITPATKEkwEPhFkB7IMhAcqD6wCng7gAhIOHAGKDVwA/gyoAHIMAAPqCKYDXglCAtIJ2gJKCmYBvgrqATILagCqC94AHghOB5IEtgcKBRYGfgVuBfIFvgVqBgoE3gZKBFIGhgfKAr4HPgLqBrIDEgYqAzIFngNKBRIDWgSKA2YEAANqBKgDZgVQA14F+ANSBqADPgdIAyYH8AMKBJgG5gVABr4F6AaSBpAGYgc4BioH4AXuBIgJqgUsCWIF1AkWBnwIwgckCGoHzAgOBHQPqgEcD0IBxA7SAmwOXgMUDeYDvA1mAGQQ3gEMEFIBtBA8AlwQ1AMEEXQDrBIYAFQWwAD8F3AAXhLgB9oN/AdWDSAG0gxMBlIPgAHODrwBSg4AAMYNTABGDKADwggAAz4IngK+CTICOgnCAbYKRgEyCsYAsgs+AC4LrgOqBBYHJgR6BqYE0gYiBSYFngV2BRoFugSaBfoEFgY2B5ICZgcOApIGjgK2BgoC1gWGAuoFAgL6BIIDBgQAAwoEoAMGBUAC/gXkAvIGhALiByQCygfEAq4EZAaOBQgGagWoBj4GSAYOBugF2geMBaIELAliBMwJHgVsCNYGDAiGBrAIMgdQC9oD8At6AJAPFgEwDq4B1A4+AnQNygMUDVIDtAzSAFgQTgD4EDgBmBDIAjgRYALYEfwDfBKcABwXRANyDoQG9g2oBnoM2AX+DBAFgg9QAQYOlACKDeQADg08A5YImAMaCAACngiWAiIJIgGmCaoBKgoqAK4KogAyCxIDtgd6AzoH3gLCBD4GRgSSBcoE4gVOBSoE0gVuBFYFqgfaAeIHXgIOBuICOgZmAloF7gJ2BXICjgT2Ap4EegKmBAACqgScAqYFNAKiBdAClgZoAoYHBAJuB5wCVgQ4BjYE0AYSBWwF6gYEBb4GoAWKBzwFVgfUBRoEcAjaBQgIkgWkCEoGPAv6AtgLpgNwC04ADA7uAKgOigFADiIB3A2yAnQNQgMQDMoDqAxKAEQQOADcEMABeBFMAhAR4AKsEnwDSBMYApIOKAYeDVgFqgyUBTIP2AC+DyAASg5wA9YJyANiCSgC7giQAnYIAAICCI4BjgkSARoJkgCmCgoAMgp6A74G5gNGB0oC0geqAl4H/gHqBFIFdgSeBQIE4gSOBSIEFgVaB6IBjgcuAboGugHiBkYCAgXSAhoFWgIyBOYCPgRyAkoEAAJKBJQCSgUoAkIFvAI2BlACJgbkAhIHeAH6BAwF3gSgBb4FNAWWBcgFagZcBT4G8AUKB4QE0gQYCJIErAhSBTwICgXQC8ICZAtyAvgLHgOMCsIAIA5mALQOAgFIDZoB3A0uAnAMvgMEDEYDmAw0ACwQtADAETwBVBHIAegSWAJ8EuwBvg3IBU4NCATiDFAEcg+cAAYO8AOWCkwDKgmwAroJGAJOCIgB3ggAAXIIhgECCQIAlgl6ACYJ6gO6BlYDSga6At4HGgJuB3ICAgfCAZIEEgUmBFYEtgSaBEoE0gfaAQoHbgE6Bv4BYgaSAYYGIgGmBbYBvgVGAdIE2gHiBGoB6gQAAe4EjAHqBRwB5gWoAdoGOAHKBsQBugdUAaIH4AGGBHAFZgT8BUIFjAUaBhgE7gaoBL4HNASGB8QETgRQCBIE4AvOAWwLigH8Cz4CiAruAxQKmgOkCkIAMA3mAMANggFMDR4B3AyyAmgMQgL4DDADhAysABQRKACgEawBMBI0AbwSwAD2DWwEjgy4BCYMDAe+C2QDVgrEAu4KKAKGCZQCIgkEAboIgAFSCAAA6gh+AIII8gAaCWIDsgXKA0oGLgLiBo4CegbmAhIHOgGqB4YBQgfOANoEEgRyBE4ECgSGB6IAugc+AOYG1gEOBm4BLgYGAUoFngFiBTYBdgTOAYIEZgGKBAABjgSIAYoFEAGGBZgBegYgAW4GqAFeBzABRge4AS4ERAUOBMwE7gVUBMoF3ASeBmQEcgbsBD4HdAQKB/wHzgCEC5IBDAtOAZQLCgIcCr4CpApyAywKHgO0CcYAQA1qAMgNCgFQDKYB2Aw+AmAMLALoDKADcA0UA/gNkACAEhABCBKUADoNEAfaCGgHdgvEAxYLKAKyCpQCUgoEAe4JeAGOCPQBLgh0AMoIAABqCHYABgjiA6YFSgNCBa4C4gYKAn4GYgIeBrYBugcCAVoHSgD2B44AlgfOADIEBgfSADoHbgBmBw4AkgaqALYGSgDWBeYA8gWGAQYFIgEaBMIBJgReAS4EAAEuBIQBLgUEASYFiAEeBgwBEgaQAQIHEADuB5QA1gQYBLoEnASaBRwEdgWgBE4GJAQmBqgH9gMoB8YDrAeOADALVgC0CxYBNArWAbgKkgI8CkYCwAn6A0AJpgPECVIASAz6AMwMmgFMDDoB0AwsAlQMlALYDQQDWA14A9wN7ABgEmgDjgi0BzIIGAbSC4ACdgrwAhoKZAG+CeABYglcAQYI5ACqCGwATggAA/IEagOSBNIDNgUyAtoFjgJ+BeYCIgY2AcYGggFqBsoBDgcOALIHTgBSB4YD9gO6A5oD6gM+ABYG4gA+BoYAYgYqAH4FzgCWBW4AqgUSALoEtgDGBFoAzgQAAM4EgADOBPwAygV8AMIF+AC2BngApgb0AJIHdAB+B/AAYgRwBEYE7AQmBWwEAgXoB9oCaAeuAuQHfgNkB04D4AcWAGAK3gDcCqIBXApiAdgKHgJYCdYC1AmKA1QJOgPQCOYAUAyOAMwMNgFMDCgByAyMAkgM8ALEDVwDRA3MA8AOPALqCFgGkgvIAjoLPAHmCrQBjgo0ATYJuADeCUQAhgjQAC4IZAPaBAADggRiAyoEwgLSBRoCegVuAiIFvgHKBgoBdgZSAR4GlgDGBtIAbgcKABYHQgO+A3IDZgOeAxIDxgK6A+oCYgAKBgoAJgWyAD4FWgBOBQYAXgSuAGoEVgBuBAAAcgR4AG4E9ABqBWwAYgXkAFYGYABKBtgAOgdUACIHzAAKBEQH8gDAB9IBOAeyAbAHjgIsB2YCpAc6AyAHDgOYBtoAEAqmAIwKbgEECjIBfAnyAfgJsgJwCWoC6AkiA2QI1gPcCIYAWAwyANAMJAFIDIABxAzgAjwNQAK0DagDMA4QAlYL/AICC3gBrgr4AV4KfAEKCgQAtgmUAGYJKAASCMADvgRcA24EAAMaBFoCxgSyAnYFAgIiBVIBzgWaAX4F3gEqBiIA1gZeAIYGlgAyBsoD3gL6A4oDKgM6A1IC5gN2ApIDlgJCA7IB7gPOAZoD4gFKA/IA9gACBKIACgRSABIEAAASBHQAEgTsAA4FYAAGBdQD+gJMA+4CwAPeAzQDygOsA7YAIAeeAJQHggEIB2IBgAdCAfQHHgJoBvYC4AbKA1QGngPIBm4AQAo6ALQKAgEoCcoBoAmOAhQJTgKICQoDAAjCA3QIegPoCC4AXAwgANQMdAFIDMwBvA0kAjQNhAKoDeQBzgugAX4LJAEuCrAA4gpAAJIJ2ABGCXAD9gUMA6YEsANaBFQDCgQAAroEUgJuBKICHgTqAdIFMgGCBXYBMgWyAOYF7gCWBiYASgZaA/oCigOqArYDXgLeAw4DAgLCAyYCcgNCAiIDXgHWA3YBhgOGATYDlgDqA6IAmgOuAE4DsgAAA7IAcAOyAOQDrgFUA6YBxAOeAjgDkgKoA4IDGANyA4wDXgP8A0oAbAcuAOAHEgFQBvYBxAbWAjQGsgKkBooDGAZiA4gGNgP4BgYAbAnWANwJngFMCWoBwAkuAjAI8gKgCLIDFAhuA4QIKgP0CCAAaAxsANgMuAFIDQwBvA1gAiwNuAFSC0ABBgrUALoKbAByCggAJgmoA9oFTAOSBPQDRgScAvoETAKyBAACZgRKAh4EkgHSBNIBhgUSAT4FTgDyBYYApgW+AF4F7gASBh4DxgJKA34CcgMyApYC5gK2Ap4C1gJSAu4CCgMGAb4DGgFyAy4BKgM6AN4DRgCSA04ASgNSAAADVgBsA1IA3ANOAUgDSgG4A0ICJAM2ApQDKgMAAxoDcAMKA9wC9gBMBt4AuAbGASgGqgGUBooCBAZqAnAGSgLgBiIDTAX6A7wF0gAoCaYAlAl2AQQJRgFwCQ4B4AjaAkwIngK8CGIDKAgmA5gIHAAEDGAAdAyoAOAM8AFQDTwBvA2MAOIK5ACaCoQAUgooAAoJ0APGBXgDfgUoAzYE2ALuBIwCqgREAmIEAAIaBEIB0gSCAY4EugFGBPYA/gUqALYFWgBuBYoAKgW2A+IB4gOaAgYDUgIqAw4CSgLGAmoCfgKCAjYCmgHuArIBqgLCAWIC0gEaAt4A0gLqAI4C7gBGAvIAAAL2AGwC9gDUAvIBQALqAawC5gIUAtoCgALOAuwCwgNYArIDwAKiACwGjgCYBnYBAAZeAWwGQgHYBiYCQAYGAqwF5gMYBcIDgAWeA+wFdgBYCU4AwAkeASwI8gGYCMICBAiOAmwIVgLYCB4DRAgYA6wIVAAYDJQAhAzUAOwNGAFYDWAAfgqIADoKNAP2BeQDsgWUA24FSAMqBQAC5gS8AqIEfAJeBDwCGgQAAdYEOgGSBHIBTgSmAQoE1gDGBQYAggUyAD4FWgP6AYIDtgGmA3IBxgMuAeYC6gICAqYCGgJiAjICHgJGAdoCWgGWAmoBUgJ2AQ4CggDKAooAhgKSAEIClgAAApYAaAKWANACkgE4Ao4BoAKGAggCfgJwAnYC2AJqA0ACWgOoAkoAEAY6AHgGJgDgBhIBSAX6AbAF4gIYBcYCgAWqAugFigNQBWoDuAVGACAJIgCICPoA8AjSAVgIqgHACHoCKAhOApAIGgL4CBQDYAhMA8gIgAAwDLwAmAz4AQANNAAqCiwD6gXkA6YFnANmBVwDJgUcAuIE3AKiBKACYgRoAh4ENAHeBAABngQyAVoEXgEaBI4A2gS2AJYE3gBWBQYAEgUmA9IBSgOSAWoDTgGGAw4BngLOAbYCigHOAkoB4gIKAfYBxgICAYYCEgFGAh4BAgImAMICLgCCAjIAPgI2AAACNgBkAjYAzAI2ATACMgGYAioB/AIiAmACGgLIAhIDLAIGA5QB9gP4AeoAXAXWAMQFxgEoBbIBkAWeAfQFhgJYBW4CwAVSAyQFNgOMBRoD8AT6AFQI1gC8CLYBIAiOAYQIagHsCEICUAgWArgIFAMcCEADgAhwA+gIoABMDNQAtA0IA+IF0AOiBZQDYgVYAyYFIALmBOwCpgS4AmYEiAImBFgB6gQsAaoEAAFqBCoBKgROAO4EdgCuBJYAbgS6AC4E2gPuAPYDsgESA3IBKgMyAUIC8gFaArYBbgJ2AYICNgGSAfYBogG2Aa4BegG6AToBwgD6AcoAugHSAH4B1gA+AdYAAAHaAGQB1gDIAdYBLAHSAZABzgHwAcoCVAHCArgBugMcAa4DgAGiA+QBlgBIBYoArAV6ARAFagFwBVYB1AVCAjgFLgKcBRoDAAUCA2QE6gPIBM4ALAiyAIwIlgDwCHYBVAhWAbgINgIcCBICgAgQAuQINANICFwDrAiEAAwMsABwDNwDpgV0A2oFRAMqBRQC7gToArIEvAJ2BJQCNgRsAfoERAG+BCABfgQAAUIEHgEGBD4AxgReAIoEegBOBJIADgSuA9IAxgOWANoDVgDuAxoBAgLeARYCngEmAmIBMgImAUIB6gFOAaoBVgFuAWIBMgFqAPIBbgC2AXIAegF2ADoBegAAAXoAYAF6AMQBdgEkAXYBiAFyAegBbgJMAWYCrAFeAxABVgNwAU4D1AFGADQFOgCYBS4A+AUiAVwFEgG8BQICHATyAoAE4gLgBM4DRAS6A6QEpgAICI4AaAh2AMwIXgEsCEYBkAgqAfAIDgJUCAwCtAgsAxgITAN4CGwD3AiMADwMsAN6BRQDPgTwAwIE0ALGBKwCigSMAk4EcAISBFAB1gQ0AZoEGAFeBAABIgQWAOYELgCqBEYAbgRaADIEbgP2AIIDugCSA34AogNCALIDBgDCAsoAzgKSANoCVgDmAhoA8gHeAPoBogECAWYBBgEqAQ4A7gESALIBFgB2ARoAOgEaAAABGgBgARoAwAEaASABFgGEARYB5AESAkQBDgKkAQYDBAECA2QA+gPEAPIAKATqAIgE4gDoBNYBSATOAagEwgIIBLYCaASmAswEmgMsBIoDjAR6A+wEagBMCFoArAhGAQwIMgFwCB4B0AgKAjAICAKQCCAC8Ag4A1AIUAOwCGgAFAyEA1YEuAMeBKAC4gSIAqYEdAJuBGACMgRIAfYENAG6BCQBggQQAUYEAAEKBA4A0gQeAJYELgBaBDoAIgRKA+YAVgOqAGIDbgBuAzYAdgL6AIICvgCKAoYAkgJKAJoCDgCeAdYApgGaAKoBXgCuASIAsgDqALYArgC6AHIAugA6ALoAAAC6AGAAugDAALoBIAC6AYAAtgHgALYCPACyApwArgL8AKoDXACmA7wAogAcBJoAfASWANwEjgE8BIoBnASCAfwEegJcBG4CuARmAxgEXgN4BFID2ARGADgIOgCYCC4A+AgiAVgIFgG4CAYCGAgIAngIFALUCCQDNAg0A5QISAP0CFgDQgRcAwoEUALOBEQClgQ4AloEMAIiBCQB5gQcAa4EEAFyBAgBOgQAAP4EBgDCBA4AigQWAE4EHgAWBCID2gAqA6IALgNmADYDLgA6AvIAPgK6AEICfgBGAkIASgIKAE4BzgBSAZYAVgFaAFYBIgBaAOYAWgCuAFoAcgBeADoAXgAAAF4AYABeAMAAXgEcAFoBfABaAdwAWgI8AFoCmABWAvgAVgNYAFIDuABOABgETgB0BEoA1ARGATQEQgGUBD4B8AQ6AlAENgKwBDIDEAQuA2wEJgPMBCIALAgeAIwIFgDsCA4BSAgKAagIAAIICAQCaAgMAsQIFAMkCBwDhAgkA+QILAM+BAADAgQAAsoEAAKOBAACVgQAAhoEAAHiBAABpgQAAW4EAAEyBAAA+gQAAL4EAACGBAAASgQAABIEAAPWAAADngAAA2IAAAMqAAAC7gAAArYAAAJ6AAACQgAAAgYAAAHOAAABkgAAAVoAAAEeAAAA5gAAAKoAAAByAAAANgAAAAAAAABgAAAAvAAAARwAAAF8AAAB3AAAAjgAAAKYAAAC+AAAA1gAAAO0AAAAFAQAAHQEAADQBAABMAQAAZAEAAHwBAACTAQAAqwEAAMMBAADbAQAA8gEAAAoCAAAiAgAAOQIAAFECAABpAgAAgQIAAJgCAACwAgAAyAIAAOACAAD3AgAA0IEcgMKBGYCzgRaApYETgJaBEICIgQ2AeYEKgGuBCIBcgQWATYEDgD+BAYAwgQAAIoECABOBBAAFgQYA9oAIAOiACQDZgAsAy4AMALyADQCugA8An4AQAJCAEQCCgBEAc4ASAGWAEwBWgBQASIAUADmAFQArgBUAHIAVAA6AFQAAABUAGAAVADAAFQBHABUAXwAVAHcAFACPABQApgATAL4AEgDWABIA7gARAAUBEAAdAQ8ANQEOAE0BDQBkAQsAfAEKAJQBCACsAQcAwwEFANsBAwDzAQIACwIAACICAoA6AgSAUgIGgGoCCICBAguAmQINgLECEIDJAhOA4QIWgPgCGYDVgTmAxoEygLiBLICpgSaAmoEggIyBG4B9gRaAboERgGCBDIBRgQeAQoEDgDOBAQAlgQUAFoEIAAeBDAD5gA8A6oASANuAFQDNgBgAvoAbAK+AHQChgB8AkoAhAIOAIwB1gCUAZoAmAFeAJwBIgCgAOoApACuAKgAcgCoADoAqAAAAKwAYACoAMAAqAEgAKgBfACkAdwAoAI8AJwCnACYAvwAlANcAIwDvACIABgEgAB4BHgA2ARwATgEZAGYBFwB+ARQAlgERAK0BDgDFAQoA3QEHAPUBAwANAgAAJQIEgD0CCIBUAg2AbAISgIQCF4CcAhyAtAIhgMwCJ4DkAi2A+wIzgN2BVoDOgUyAv4FDgLCBOoChgTGAkoEpgIOBIYB0gRmAZYESgFaBC4BHgQSAOYEBACqBBwAbgQwADIESAP2AFwDugBwA34AgANCAJADBgCgAsoAsAKOALwCUgDIAhYA0AHaANwBogDkAWYA7AEqAPAA7gD4ALIA/AB2APwAOgEAAAABAABgAQAAwAD8ASAA/AGAAPgB4AD0AkAA7AKgAOQDAADcA2AA1APAAMwAIATAAIAEtADgBKQBQASYAaAEiAIABHgCYARkAsAEVAMgBEADgAQoA+AEFABACAAAoAgeAQQINgFkCFIBxAhuAiQIigKECKoC5AjKA0QI7gOkCQ4ABA0yA6IFzgNiBZoDJgVmAuoFNgKuBQoCbgTeAjIEsgH2BIoBugRiAXoEPgE+BBoBAgQEAMIEJACGBEQASgRgAA4EeAPOAJQDkgCsA1YAwAMaANQC2gDoAp4A+AJiAQgCIgEYAeYBJAGqATABbgE4AS4BQADyAUgAtgFMAHoBUAA6AVQAAAFUAGABVADEAVABJAFQAYQBSAHkAUQCSAE8AqgBMAMIASgDaAEcA8wBDAAsBQAAjATwAOwE3AFQBMgBsAS0AhAEoAJwBIgC1ARsAzQEVAOUBDgD9AQYAFgIBgC4CCYBGAhKAXgIbgHcCJICPAi6ApwI5gL8CQ4DYAk+A8AJagAgDZoD2gZCA5oF/gNaBcIDHgWGAt4FTgKeBRYCXgTeAiIErgHiBH4BogROAWYEIgEmBAQA5gQsAKYEVABqBHgAKgSYA+oAuAOuANQDbgDwAy4BDALyASQCsgE4AnIBTAIyAVwB9gFsAbYBfAF2AYgBOgGUAPoBnAC6AaAAegGkAD4BqAAAAagAZAGoAMQBqAEoAaABiAGcAewBlAJMAYgCsAGAAxABcAN0AWQD1AFQADgFQACcBSwA/AUUAWAE/AHABOQCJATIAoQEqALoBIgDSARoA6wERAAMCCAAcAgGANQIMgE0CFoBmAiKAfgIugJcCOoCvAkeAyAJUgOACYoD5AnGAEQOAgAeCrYD3gZmA5oGGgNaBdIDGgWOAtoFTgKWBQ4CVgTSAhYElgHWBF4BkgQqAVIECAESBDgA0gRkAI4EkABOBLgADgTcA84BAAOKASADSgFAAwoBXALKAXgChgGQAkYBpAIGAbgBxgHIAYIB2AFCAeQBAgHsAMIB9AB+AfwAPgH8AAACAABkAfwAyAH8ASwB9AGQAewB9AHkAlQB2AK4AcwDHAG8A4ABqAPkAZQASAWAAKwFaAEQBUwBdAUwAdgFEAI4BOwCnATMAwAEpANkBHwDyARQACwIJACQCAoA9Ag6AVgIbgG8CKYCIAjeAoAJGgLkCVYDSAmaA6wJ2gAQDiIAdA5qAG4LJgAqCs4D5gZ2A6IGIgNeBdIDHgWGAtoFOgKWBPICUgSuAg4EbgHKBDIBhgQIAUIEQAECBHQAvgSoAHoE1AA2BQAD8gEsA64BUANqAXQDJgGYAuYBtAKiAdACXgHoAhoCAAHWAhQBkgIkAU4CNAEKAkAAygJIAIYCUABCAlQAAAJUAGQCVADMAlABMAJIAZQCQAH8AjQCYAIoAsQCGAMsAgQDkAHwA/QB2ABcBcAAwAWgASQFhAGMBWAB8AU8AlQFFAK8BOwDIATAA4QEkAPsBGAAUAgsALQICgEcCEYBgAiCAeQIwgJMCQICsAlKAxQJkgN8Cd4D4AoqAEQOfgCsDtIAyguaAIYLNgA+CtID9gZyA7IGFgNqBb4DJgVmAt4FFgKWBMoCUgR+AgoEOgHGBAgBfgRIATYEhADyBLwAqgT0AGYFKAAeBVQD1gGAA5IBrANKAdADBgH0Ar4CFAJ2AjACMgJIAeoCYAGmAnQBXgKEARYCkADSApwAigKkAEYCqAAAAqgAaAKoANACpAE0ApwBnAKUAgQChAJsAngC1AJkAzwCUAOgAjgACAYcAHAGAADYBdwBQAW4AaQFlAIMBWgCdAU8AtwFDANEBNwDrASkABAIbAB4CDAA4AgOAUgITgGwCJICFAjeAnwJKgLkCXYDTAnKA7QKIgAcDnoAgA7WAOgPOgEyCA4E6guaAKILKgBWCr4ADgpWA8IF9gN6BZYDMgU6AuYE4gKeBI4CUgQ+AgoECAG+BFABdgSUAS4E1ADiBRQAmgVMAE4FgAAGBbADugHgA3ICDAMqAjAC3gJUApYCdAJKApQCAgKsAboCwAFuAtQBJgLkANoC8ACSAvgARgL8AAADAABoAvwA1AL4ATwC8AGkAuQCEALYAngCxALkArADTAKYA7QCfAAgBmAAiAY8APAGGAFcBfABxAXEAjAFmAKYBWQDAAUwA2wE+APUBLwAPAh8AKgIOAEQCA4BfAhaAeQIpgJMCPoCuAlOAyAJpgOICgYD9ApmAFwOygDIDzIBMA+eAaoIggVaCAIFDguGAMILDgByCpoAJgoqA9oFwgOKBV4DPgT6AvIEngKiBEYCVgQMAgoEXAG6BKQBbgTsASIFMADSBXAAhgWsADoF5APqAhQDngJEA1ICcAMCApgCtgK8AmoC3AIaAvgBzgMQAYIDJAEyAzQA5gNEAJoDTABKA1AAAANUAGwDUADYA0wBRANEAbADOAIcAygCiAMUAvQC/ANgAuQDzALEADgGpACkBnwBEAZUAXwGKAHoBfgCVAXEAsAFjAMsBVADmAUQAAQI0ABwCIgA3Ag8AUgIDgG0CGICIAi6AowJEgL4CXIDZAnWA9AKPgA8DqoAqA8aARQPjgGADAYGKgj2BdoIagWGC94BNgtaAOYK3gCSCmIAQgnuA/IFfgOeBRYDTgSuAv4ETgKqBAwCWgRkAgoEuAG2BQQBZgVQARYFlADCBdQAcgYUACIGTAPOAoADfgKwAyoC3ALaAwACigMkAjYDRAHmA2ABlgN0AUIDiADyA5QAogOgAE4DqAAAA6gAcAOoANwDoAFMA5gBvAOIAigDeAKYA2QDCANIA3QDLAPkAwwAVAboAMAGvAEwBpABoAZgAgwGLAJ8BfAC7AW0A1wFdAPIBSwAOAjkAKgIlAEUCEQBhAgSAfQIbgJgCMoC0AkuA0AJmgOsCgYAHA52AIwO7gD4D2oBaA/qAdgMbga6CWoGYgjOBg4IOgW2C6oBYgseAQoKmgC2Ch4AXgmiAAoJLgOyBL4DXgRWAwoEDAKyBGwCXgTIAgYFHAGyBWwBWgW4AQYGAACuBkQAWgaAAAIGuAOuAuwDWgMcAwIDSAKuA2wCVgOQAgIDrAGqA8QBVgPYAP4D6ACqA/QAUgP8AAAD/ABwA/wA5AP0AVQD7AHIA9wCOAPIAqwDsAMcA5QDjAN4AAAHVABwBygA5Ab8AVQGzAHIBpgCOAZcAqgGIAMcBdwDjAWUAAAJSABwCPgA4AikAVQISAHECBICOAh2AqgI3gMcCUoDjAm+A/wKNgBwDrIA4A8yAVQPugHEDEYGOAzWB1IJ3gb2CTYGngiSBkIL+gHmC2IBjgrSATIKSgDWCcYAfglGACIIzgPGBF4DbgQMAxIEdAK2BNgCXgU0AgIFjAGmBdwBTgYsAPIGdACWBrQAPgb0A+IDLAOKA2ADLgOMAtIDuAJ6A9wCHgP8AcIAFAVqACwFDgA8BLIASARaAFAEAABUBHQAUAToAEgFYABABdQAMAZIABgGvAAABzQD5AOoA8AAHAeYAJAHbAEIBzwBfAcIAfAGzAJkBpAC3AZMA1AGBAPEBbgAOAlkAKwJDAEkCLABmAhQAgwIFgKACIIC+AjyA2wJZgPgCeIAVA5iAMwO6gFAD3YBtAwKBigMngagDT4H9gpSB5YJngc2CO4G1ghGBnYLpgIaCwoBugp2AVoJ6gD6CWIAmgjeADoIZgPaBBADegSAAxoE6AK6BUwCWgWsAfoGBAGaBlQBOgakANoG7AB6BywAGgdoA7oDoANeA9QC/gAABp4AKAY+AEgF3gBoBX4AfAUeAJAEvgCcBF4ApAQAAKgEeACkBPAAnAVoAJAF4ACABlwAbAbUAFAHTAAwB8QACAQ8B+AAtAewASwHfAGkB0QCHAcEApgGwAMQBngDiAYsAAAJ2AB4CYAA8AkgAWgIwAHgCFQCWAgWAtQIigNMCQIDxAmCADwOCgC0DpIBLA8iAaQPugIcDFYGlAz6BxANpgSqDsYEQg4CB94JSgd6CJYHEgvqAq4LQgJKCqIB4goKAX4JegEaCO4AsghqAE4IEAPqBIgDggT4Ax4FZAK6BcgCUgYoAe4GgAGKBtQBIgcgAL4HaABaB6gD8gPkA44AGAcqAEgGwgB0Bl4AmAX6ALgFkgDQBS4A5ATKAPAEYgD8BAAA/AR8APwE+AD0BXQA5AXwANQGbAC8BugAnAdkAHwH4ABUBFwEKATYB/QBWAe8AdQHgAJQBzwCzAb0A0gGqAPEBlQAQAn4ALwJnAE4CTgBtAjMAjAIXAKsCBoDKAiWA6QJFgAgDZ4AnA4uARgOwgGUD14CEA/+AowMpgcIDVYHiA4KBWYPOgT6DmoEjg2iBCIM4ge6CCoHTgt6AuIK0gJ2Ci4CCgmWAZ4JAgE2CHIAyggQAF4IkAPyBQgDhgV8Ax4F6AKyBkwCRgasAdoHBAFuB1QBBgegAJoH6AAuBCQHwgBgB1YAlAbuAMAGggDoBhYBCAWqASQFPgE4BNYBSARqAVAEAAFQBIABUAUAAUgFgAE4BgABJAaAAQwHAADsB4AAyAQABJwEgARsBQAEOAWEB/wCBAe8AoQHdAMEBygDhAbUAAQKfACEChwBBAm4AYQJTAIECNgChAhgAwQIGgOECJ4ABA0qAIQNugEEDlIBhA7yAgQPlgKEDEIHBAz2B4QNsgQIEnIGLg+uBboO0gVKDf4E2g0yBGYMbgf2C7IDhgr+AxIKUgKiCa4CMgkSAb4IegFOCBQA2giYAGoJHAP6BZQDhgYEAxYGcAKmBtQCMgc0AcIHjAFOB9wA3gQkBG4EaAf6AKQHigDcBxoBDAamATQGNgFYBcIBdAVSAYwE4gGcBG4BpAQAAagEhAGkBQgBnAWMAYwGEAF4BpgBXAccATwHoAEUBCQE6ASoBLQFLAR8BbAEPAY0B/gCuAesA0AHWAPEBwAASAqgAMwKPAFQCdAB1AlgAlgI6ALcCGgDYAgaA+gIqgBsDT4A8A3WAXQOdgH4DyICfA/SAwAMhgeEDUYECBIOBJAS2gcCDCIKig82BhIOVgWaDX4FIgyyBKoP6gAyDyoDugp2A0IJxgLKCSICUgiCAdoIFAFiCKQA5gksAG4JrAP2BiQDfgaUAwYHAAKOB2QCFgfAAZ4EFAUmBGQErgSsBDYE7Ae+ASQHRgFYBs4BhAZWAagF3gHIBWYB3ATuAfAEdgH4BAAB/ASIAfgFEAHwBZwB4AYkAcgGrAGsBzQBjAfAAWAESAUwBNAE/AVYBMAF5AR8BmwENAb0B+ADfAeMAAgLLACQCsgBGApgAaAJ7AIoCXQCtAj0AzwIcAPECB4ATAyyANgNTgFgDfIB6A6eAnAPTgL8DAoHhAzOBAwRlgSUEmYFIBNCB+IMlgtiD54G4g6yBmINzgXmDPIFZgwiBOYPWgBmDpoD5gniA2oJMgLqCIoCaggUAeoIrAFuCTwA7gnEAG4KRAPuBrwDcgcsAvIHlAJyB/QB8gRQBXIEoAT2BOwEdgUwB/YBbAd2AaQG+gHQBnoB+AX6AhgFegIwBP4CRAR+AkwEAAJQBIwCUAUcAkQFqAI0BjgCHAbEAfwHVAHYB+ABrARsBXwE/AVEBYgFBAYYBLwGpARsBzAEGAfAB7wATAtcANwK8AFoCoAB+AoIAoQJiAMQCQQDoAh0ACwMHgC8DL4BSA1iAdgODgJkDsIC8A9+A4AMQgQMERIEnBHmBSgSwgW0E6oEyhEKCEYQBgu+Dw4HNg4eBrINNgYqDFoFpg+GAR4OugCWDfoAEg1CA4oIkgMGCBQCfgi0AfYJTAFyCdwA6gpgAGYK4APeB1QDVgfEAtIELAZKBIgFxgTgBT4FMAS2BXgEMgW4B6oB8AcmAiAGngJIBhYCbAWSAoQFCgKYBIYCpAQAAqgElAKkBSQCmAW4AogGTAJwBtwCUAdwAigEBAX4BJQFxAUoBYgFvAVEBkwE/AbgBKgHdARQBAQL8ACYC4gBLAsYAbwKpAJQCiQC5AmcA3QJEAAIDHwAnAwiASwMxgHADXYCVA4qAuQO5gN4D64ADBB+BJwRVgUwEjYFxBMeBlQQEgnCEXoJMhBuCKYTZgQWEmoHig16BvoMkgZuD7IB3g7eAU4OEgDCDVIAMgyWA6YIGAMWCLwCiglcAfoJ9AFuCoAA3gsEAFILgAPCB/QDNgRgBqYExAYaBSAFigVwBP4FvARuBgAH4gI8B1ICcAbGApgGNgK8BaoC2AUaAuwEjgL4BAAC/ASYAvgFMALsBcgC3AZgAsAG+AKgB5ACeAQoBkgEwAYQBVgF0AXwBYgGiAU8ByAE5Ae4BIgEUAgkBOgLtAGAC0ACGArEArAKQANICbQD4AkcAHgMgAEMDCIBpAzSAjwNhgLUDkYDbA8OAAQT3gCcELYFNBGaBcwShgZkE3oG/BB2CsIR7goqENIJlhPCBP4SugRqEb4H0gzKBz4P4gKmDwICEg4uAXoNYgDmDJ4ATgwYA7YIyAMiCWwCigoIAfYKnAFeCygAygusADIIJAeeBJQHBgT8BnIFXAXaBbQFRgYEBK4GSAQaBogHggK8Bu4C6AZWAxAFwgMsBSoDQASWA0wEAANQBJwDTAU8A0AF2AMsBnQDFAcUAvAHsALEBEwGlATsBlgFiAYYBiQFzAbEBXwHYAUgB/wEwAScCFQFOAvkAdgLaAJ0CuQDEApcA7AJyABMDSwA6AyIAYgMJgIkDNoCwA2aA2AOYgP8DzIAmBAOBTgQ8gXUEd4GcBLWBxAT1gesEN4LzhJiCy4ROgqOEBoJ8hMGBVIR/gS2EQIEFhAOB3YPJgLaDkYCOg1yAZoMpgD+DBgAXgzQA8IJfAMiCiACggq8AeYLTAFGC9QAqghUBAoIzAdqBTgGzgWcBi4F+AWSBkgE8gaUBFIG1Ae2AwwHFgM8BnYDYAXaA4AFOgOUBJ4DoAQAA6QEpAOgBUgDlAXoA4AGjANkBzADQAfUAxQEdAbgBRgGpAW8BlwGYAYQBwQFvAekBVwESAj0BOwIiAWQCBAGMAuQAtQLCAN4CnQAHA3cALwNOAFgDIwCBAwmAqgM5gNMDa4D7A5+AJATVgE0EDoF2BEqBngSIgccEyIHwBAuCGQVRgjiFtYIOhWiC5YQdgruE1YGRhJCBZ4ROgT2EDoEUhNGA6oOXgMCDYICWgyuAbYMGAEODNgAZg2QA74KOAMWCtwCcgt0AcoIAAUiCIQEegkAB9IFcAcuBdgGhgY4Bd4GkAU2BtwEkgcgB+oDWAdCA4wGmgO0BfID1AVOA+gEpgP4BAAD/ASoA/gFVAPsBfwD1AakA7gHTAOQB/gDZASgBywFSAbsBfAGpAacBlQHRAX8B+wFmASUCSwFQAi4BegIPAaQC7gDOAsoA+QKkACMDfABNA1IAdwMlAKIDCoDMAzuA9gNvgCEEpoBLBN+AdQQagZ8EWIHKBJmB9ATcgR4FIoJIBWuCgIXSglSFgYIohTOC/ITpgdCEoYGkhFyBeIQZgUyE2oAghJ6A9INkgMiDLYCcgwcAcIM5AESDaAAYg5QA7IK+AMCC5gCUggsBaIItATyCTQEPgmsB44GGAbeBnwGLgbUBX4HJATOB2wEHgeoB24D3Aa+AAQKDgAoCV4APAiuAEwIAABQCLAATAlgAEAKDAAoCrwACAtsA+QEHAewBMwHeAV4BzgGKAbsBtgGmAeIBjgEOAnUBOQJZAWUCOwGRAhsBvQL4AOkC0wAVA6sAQAOBAGwDVQCYAyYAxAMKgPADPoAbBHSARwStgHME6ICfBCaBywRngfYEqoEiBfCBTgU5gnoFhYLLhe+CnYWbgm6FSoJAhfyBEoWxgeOEaoG1hCWBhoTjgFiEpIAqhGiA+4MvgM2DBwCfgzsAcINsAEKDmgATg8YA5YLvALeCFQGIgjkBWoJbASyCeQH9gZYBz4GvAaCBxwFygdsBRIHuARWB/gHngAsCuYAWAoqAHgJcgCQCLYAoAgAAKQItACgCWwAlAogAHwK2ABcC4wANAhABAAI+AfEBawHgAZkBzAHGAbcB8wGeASEChAFOAmcBfAJIAakCJgHXAgIBBAPbADEDsgBfA4YAjANYALoDKADnAwqAFARAgEIEeYBvBLSAnQTxgMoEMoH3BHWBJQW7gVIFBIKABVCCrQWfghiGDIPohbWCt4VhgoaFEIJVhcKBJIV4gfSEMIHDhOyAkoSqgGGEbIAwhDCAAIQHAM+DPQCeg3AAbYOgAD2DzgAMg/gA24IgAaqCRQF5gmgBSYKIARiCpQHngcABtoHYAYWB7gFVgQECJIERAvOAHwLCgCoCkYAzAmGAOgIwgD0CAAA/Ai8APQJeADoCjQA0ArwALALrACECGgEUAkkBBAJ5AfIBqAHeAdcByAEGAq4BNQKTAWQCdQGTAlQBwgIxAfECDAEgA+QATwO5AH4DjACtA1wA3AMpAAwEC4A7BEOAagR9gJkEu4DIBPuA9wQ+gSYFhIFVBcyBhAUYgrMFZ4LiBbiCaIYpgzWGzoIChneCzoUjgpuF04FohYWBNYU7gQGF9IDOhLGAm4RwgGeEMoA0hAgAAYQ/AM6DdACag6YAZ4PVADSDAQEAgysBzYJRAZqCdQFmgpYBM4K1AQCC0QHNgeoBmYEAAmaBFAIzgSUC/4AzAsyAPwKZgEgCZoBPAjKAUwIAAFQCMQBTAmIATwKSAEkCwwBAAvQANQIlASgCVgEXAoYBBQK3AfAB6AHYARkCvgFJAqIBegKDAasCYQHcAjwBDQMWAT0D7ABuA8AAnwORANADXwABBCsAMQQLgGIERYCTBIKAxATCgPQEBIElBUmBVgWSgYcF3YG4BSyC6AV+ghkG0oK7hkaDhYbogk+GjoIZhjeC44Xjga2Fk4F3hUeBQoX9gAyFt4DWhHSAoIQ0gGqECAA0hEIA/oN4AMmDrACTg90AXYMLASeDNQHxgl4Bu4KDAYWCpQFQgsUBGoLhAeSB+wGugRICeIEnAkKBOAIMgUcC1oBTAqGAXQJrgGQCNYBoAgAAaQIzAGgCZQBkApgAXgLKAFUC/QBJAi8BOwJiASsClAEXAscBAgL6AekBLALOAV8CsQGRApABxAJtAfYCSAEpAx8BXAP0AI4DxwDBA5YA8wNjACYELABYBAyAiwRIgL0Eh4DwBMiAIwUNgVUFVYGIBaCBugXuge0FQIIfBpSCUgbsgg+HY4PXhgKDnoakgmaGSoIthvSB9YWhgbyFUoGEhQaBS4W9gBOFeIDahDaAooQIAGmERAAxhHwA+IOyAMCD5ACHgxQBT4NAARaDagHegpABpYK0AW2C1AE0gvIB/IENAsOBJQKLgToCUoFMAhqBWwLhgGgCqYByAnCAeQI4gH0CAAB+AjQAfQJpAHkCnQBzAtIAaQIGAV0COgFPAm8BPgKjASoC2AETAgwC+gFAAt4BdQLAAakCngHdAnoBEgNTAUYDKQF7A/0ArwPNAOMDmwAYBGYATAQuAIEEDIC1BEqA6QSLgB4Fz4BSBReBhwVhgbsFr4HvBQCCJAZUglgGq4KNBgaDZ4eAgyuHG4PwhruCtYZegnqGBYI+hq+BA4ZdgciFD4GNhcSAUYV8gBaFOIDbhAgAoIRGAGWEgQAphLgA7oPsALODHQF4g0sBPIN2AQGDnQHGgsIBi4LkAU+CAgIUgh4C2YE3Ap6BTQJigWACJ4FwAuyAfQKxgIcCdYCOAjqAkgIAAJQCNgCSAm0AjgKjAIcC2QB+Ag8BcgJGAWMCfAFRArIBPALoASUCHwILAlUC7gGLAs4BwgKsAfgChwEuA14BZAMzAZsDBQHRA9QABwSgAD4EaQB0BC8AqgQNgOAETYAXBZCATQXWgIMFIIG5BW2B8AW9gSYGEYJcBmiCkwbCgskGIIPAh52Dgoc1g0SH0YIGh3KCyIYWgoqGvYFMhmmBDoYYgdCFyoCShYCAVIU5gBaFCQDYhEgAmoSFAFyEvgAehPQA4IMmAaKDVQFkg4IBJYOrAeeC0QGpgvMBa4ITAi2CMALvgUkCsYFgAnOBcwI1gYQC94CRArmAnAJ7gKMCPYCnAgAAqQI4AKgCcACjAqkAnALhAJICGQGGAlEBdgKJAWQCwgFPAvoBNwIyAhwCagL+AaMC3QHbAroBEwOTAUsDagGDAz0BvAMOAfQD2wAsBKUAZARtAJwEMQDVBA2ADQVPgEUFlYB9Bd2AtgUpge4FeYEmBsuBXgYigpYGe4LPBtmCBwc6gw==","starter":{"name":"GM100 starter, 304 stainless","machine":"gm100","power":18,"pulse":6,"speed":800,"interval":0.002,"bidir":true,"points":[{"f":262,"lab":[103.505,5.26,33.305]},{"f":282.5806,"lab":[101.862,17.087,25.349]},{"f":303.1613,"lab":[100.178,24.018,12.297]},{"f":323.7419,"lab":[97.493,29.931,-8.227]},{"f":344.3226,"lab":[92.605,29.628,-28.131]},{"f":364.9032,"lab":[87.589,23.847,-45.74]},{"f":385.4839,"lab":[85.902,18.529,-54.055]},{"f":406.0645,"lab":[85.681,3.195,-57.452]},{"f":426.6452,"lab":[85.569,0.09,-57.948]},{"f":447.2258,"lab":[85.352,-1.453,-57.27]},{"f":467.8065,"lab":[84.782,-2.272,-55.662]},{"f":488.3871,"lab":[84.006,-3.555,-53.047]},{"f":508.9677,"lab":[84.228,-6.788,-48.955]},{"f":529.5484,"lab":[84.59,-8.261,-46.373]},{"f":550.129,"lab":[86.885,-12.317,-39.251]},{"f":570.7097,"lab":[93.974,-18.92,-24.443]},{"f":591.2903,"lab":[93.703,-18.109,-24.713]},{"f":611.871,"lab":[100.356,-17.354,-16.198]},{"f":632.4516,"lab":[100.626,-17.309,-14.572]},{"f":653.0323,"lab":[105.832,-15.599,-10.696]},{"f":673.6129,"lab":[104.727,-15.813,-9.777]},{"f":694.1935,"lab":[104.396,-9.696,-6.273]},{"f":714.7742,"lab":[103.206,-9.635,-5.189]},{"f":735.3548,"lab":[89.871,-5.471,-3.34]},{"f":755.9355,"lab":[89.976,-4.839,-2.604]},{"f":776.5161,"lab":[87.394,-4.573,-3.415]},{"f":797.0968,"lab":[79.254,-3.538,-3.573]},{"f":817.6774,"lab":[78.728,-3.173,-3.351]},{"f":838.2581,"lab":[78.027,-2.936,-2.828]},{"f":858.8387,"lab":[71.168,-0.562,-3.24]},{"f":879.4194,"lab":[70.433,-0.757,-3.18]},{"f":900,"lab":[69.49,-1.041,-1.822]}]}};</script>
+<script>'use strict';
+const $ = id => document.getElementById(id), clamp = SC.clamp;
+const el = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v);
+  e.append(...kids.filter(k => k !== null && k !== undefined)); return e;
+};
+const fmt = (v, d = 3) => String(+(+v).toFixed(d));
+const dur = s => s < 60 ? `${Math.max(1, Math.round(s))} s` : s < 3600 ? `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s` : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min`;
+function toast(msg, bad) { const t = el('div', { className: 'toast' + (bad ? ' bad' : '') }, msg); $('toasts').append(t); setTimeout(() => t.remove(), bad ? 9000 : 4500); }
+const logLines = [];
+function log(m) { logLines.push(new Date().toLocaleTimeString() + '  ' + m); if (logLines.length > 300) logLines.shift(); const b = $('log'); if (b) { b.textContent = logLines.join('\n'); b.scrollTop = 1e6; } }
+const download = (name, blob) => { const a = el('a', { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+const pickFile = accept => new Promise(res => { const i = el('input', { type: 'file', accept }); i.onchange = () => res(i.files[0]); i.click(); });
+const safeName = s => s.replace(/[^\w\-. ]+/g, '_').trim() || 'steelcolor';
+
+// ------------------------------------------------------------------ saved state
+const KEY = 'steelcolor1';
+let S;
+{
+  let o = {};
+  try { o = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* start fresh */ }
+  S = { page: 'create', open: { image: true, color: true, g1: true }, step: 'g1', machineId: 'gm100', machine: {}, practice: false, set: {}, black: {}, grid: {}, grids: [], library: [], colorsId: 'starter', edits: {}, lens: {}, ...o };
+  if (!SC.MACHINES[S.machineId]) S.machineId = 'gm100';
+  S.set = { ...SC.IMAGE_DEFAULTS, ...S.set }; S.set.cx = +S.set.cx || 0;
+  S.grid = { ...SC.MACHINES[S.machineId].grid, ...S.grid }; S.black = { ...SC.MACHINES[S.machineId].black, ...S.black };
+}
+let saveT;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Your browser is not saving settings: its storage for this page is full or blocked.', true); } }, 250); }
+const M = () => ({ ...SC.MACHINES[S.machineId], ...S.machine[S.machineId] });
+const TICK = () => M().tickKhz;
+const starter = { ...DATA.starter, id: 'starter', points: DATA.starter.points.map(p => ({ ...p, f: SC.realFreq(p.f, SC.MACHINES.gm100.tickKhz) })) };
+const colorSets = () => [starter, ...S.library];
+const colors = () => colorSets().find(c => c.id === S.colorsId) || starter;
+
+// ------------------------------------------------------------------ background workers
+const workerMain = () => {
+  const P = new SC.Pipeline(); let photo = null;
+  self.onmessage = e => {
+    const { id, op, a } = e.data;
+    try {
+      let r;
+      if (op === 'image') P.setImage(a.img);
+      else if (op === 'run') r = P.run(a.colors, a.tick, a.set, a.fills);
+      else if (op === 'region') r = P.region(a.seed, a.tol);
+      else if (op === 'photo') photo = a.img;
+      else if (op === 'marks') r = SC.detectMarks(photo, a.design);
+      else if (op === 'paper') r = SC.samplePaper(photo, a.x, a.y, a.rad);
+      else if (op === 'extract') r = SC.extractGrid(photo, a.design, a.marks, a.paper);
+      self.postMessage({ id, r });
+    } catch (err) { self.postMessage({ id, err: err.message }); }
+  };
+};
+function makeWorker() {
+  const w = new Worker(URL.createObjectURL(new Blob([$('engine').textContent, `;(${workerMain})();`], { type: 'text/javascript' })));
+  const wait = new Map(); let n = 0;
+  w.onmessage = e => { const p = wait.get(e.data.id); wait.delete(e.data.id); e.data.err ? p[1](new Error(e.data.err)) : p[0](e.data.r); };
+  w.onerror = e => { for (const p of wait.values()) p[1](new Error(e.message || 'Background worker failed')); wait.clear(); };
+  return (op, a, transfer) => new Promise((ok, no) => { wait.set(++n, [ok, no]); w.postMessage({ id: n, op, a }, transfer || []); });
+}
+const imgWorker = makeWorker(), photoWorker = makeWorker();
+// Timers in the page slow down when its tab is hidden; a worker's do not, and marking must keep pace.
+const sleep = (() => {
+  const w = new Worker(URL.createObjectURL(new Blob(['onmessage=e=>setTimeout(()=>postMessage(e.data[0]),e.data[1])'], { type: 'text/javascript' }))), m = new Map(); let n = 0;
+  w.onmessage = e => { m.get(e.data)(); m.delete(e.data); };
+  return ms => new Promise(r => { m.set(++n, r); w.postMessage([n, ms]); });
+})();
+
+// ------------------------------------------------------------------ controls
+// Every number has a text box that the mouse wheel cannot change.
+const syncers = [];
+function numBox(get, set, o = {}) {
+  const i = el('input', { type: 'text', inputMode: 'decimal', 'aria-label': o.label || '' });
+  const show = () => { if (document.activeElement !== i) { i.value = o.show ? o.show(get()) : fmt(get(), o.dec ?? 3); i.classList.remove('bad'); } };
+  const commit = v => { set(clamp(v, o.min ?? -1e9, o.max ?? 1e9)); };
+  i.oninput = () => { const v = parseFloat(i.value.replace(',', '.')); const ok = isFinite(v) && v >= (o.min ?? -1e9) && v <= (o.max ?? 1e9); i.classList.toggle('bad', !ok); if (ok) commit(v); };
+  i.onblur = () => { const v = parseFloat(i.value.replace(',', '.')); if (isFinite(v)) commit(v); show(); };
+  i.onkeydown = e => { const d = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0; if (d) { e.preventDefault(); commit(get() + d * (o.step || 1)); i.value = fmt(get(), o.dec ?? 3); } if (e.key === 'Enter') i.blur(); };
+  syncers.push(show); show();
+  return i;
+}
+function control(label, get, set, o = {}) {            // label + optional slider + number box
+  o.label = label;
+  if (o.bounds) syncers.push(() => { if (C.cells && C.row >= 0) [o.min, o.max] = o.bounds(); });
+  const box = numBox(get, set, o), sw = o.swatch ? el('i', { className: 'sw' }) : null, row = el('div', { className: 'row' });
+  row.append(el('label', {}, label), el('div', { className: 'val' }, sw, box, o.unit || ''));
+  if (o.slider !== false) {
+    const r = el('input', { type: 'range', min: o.smin ?? o.min, max: o.smax ?? o.max, step: o.step || 1, 'aria-label': label });
+    r.oninput = () => { set(+r.value); box.value = o.show ? o.show(get()) : fmt(get(), o.dec ?? 3); box.classList.remove('bad'); };
+    r.onchange = () => { r.value = get(); };            // settle on the value really used
+    const show = () => { if (o.bounds) { r.min = Math.floor(o.min); r.max = Math.ceil(o.max); } if (document.activeElement !== r) r.value = get(); };
+    syncers.push(show); r.value = get(); row.append(r);
+  }
+  if (sw) { const f = () => { const c = o.swatch(); sw.style.background = c || 'transparent'; }; syncers.push(f); }
+  if (o.hint) row.append(el('p', { className: 'hint' }, o.hint));
+  return row;
+}
+function toggle(label, get, set, hint) {
+  const i = el('input', { type: 'checkbox', checked: get() });
+  i.onchange = () => set(i.checked); syncers.push(() => { i.checked = get(); });
+  return el('label', { className: 'tog' }, i, el('span', {}, label, hint ? el('small', {}, hint) : null));
+}
+function choice(opts, get, set) {
+  const d = el('div', { className: 'seg', style: 'margin-top:8px' }), bs = opts.map(([v, t]) => { const b = el('button', { type: 'button' }, t); b.onclick = () => { set(v); }; d.append(b); return [v, b]; });
+  const show = () => bs.forEach(([v, b]) => b.setAttribute('aria-pressed', v === get()));
+  syncers.push(show); show(); return d;
+}
+function select(opts, get, set) {                      // opts: () => [[value, text]]
+  const s = el('select', {}); let last = '';
+  s.onchange = () => set(s.value);
+  s.onwheel = e => { if (document.activeElement === s) s.blur(); };
+  const show = () => { const o = opts(), k = JSON.stringify(o); if (k !== last) { last = k; s.replaceChildren(...o.map(([v, t]) => el('option', { value: v }, t))); } s.value = get(); };
+  syncers.push(show); show(); return s;
+}
+const more = (title, ...kids) => el('details', {}, el('summary', {}, title), ...kids);
+const btn = (t, fn, cls = '') => el('button', { type: 'button', className: 'btn ' + cls, onclick: fn }, t);
+const labelled = (t, ...e) => el('div', { style: 'margin-top:11px' }, el('div', { style: 'font-size:13.5px;margin-bottom:4px' }, t), ...e);
+const hint = t => el('p', { className: 'hint', style: 'margin-top:9px' }, t);
+const cards = {};
+function card(id, page, title, sum, body, num) {
+  const b = el('div', { className: 'body' }, ...body), s = el('span', { className: 'sum' }), n = num ? el('span', { className: 'num' }, String(num)) : null;
+  const h = el('button', { type: 'button' }, n, el('h3', {}, title), s, el('i', { className: 'chev' })), c = el('section', { className: 'card' }, h, b);
+  const show = () => { c.classList.toggle('open', !!S.open[id]); h.setAttribute('aria-expanded', !!S.open[id]); c.hidden = page !== 'both' && page !== S.page; s.textContent = sum ? sum() : ''; };
+  h.onclick = () => { if (num) goStep(id, !S.open[id] || S.step !== id); else { S.open[id] = !S.open[id]; save(); show(); } };
+  syncers.push(show); $('side').append(c); cards[id] = { c, show }; show();
+}
+let syncing = false;
+function sync() { if (syncing) return; syncing = true; for (const f of syncers) f(); syncing = false; $('bSave').disabled = !I.src; dock(); }
+
+// ------------------------------------------------------------------ canvas helpers
+function fitCanvas(c) { const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, w = Math.round(r.width * d), h = Math.round(r.height * d); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, r.width, r.height); return [x, r.width, r.height]; }
+const cvar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const numFont = px => `${px}px ${cvar('--num')}`;
+/* Zoom and pan shared by several canvases. Content is iw x ih units; draw(ctx, name). */
+class Viewer {
+  constructor(canvases, draw, on = {}) {
+    Object.assign(this, { canvases, draw, on, iw: 1, ih: 1, z: 1, x: 0.5, y: 0.5 });
+    for (const [name, c] of Object.entries(canvases)) {
+      let down = null;
+      const pt = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      c.addEventListener('wheel', e => { e.preventDefault(); const p = pt(e), a = this.toImg(c, ...p); this.z = clamp(this.z * Math.exp(-e.deltaY * 0.0015), 1, 60); const b = this.toImg(c, ...p); this.x += (a[0] - b[0]) / this.iw; this.y += (a[1] - b[1]) / this.ih; this.bound(); this.paint(); }, { passive: false });
+      c.onpointerdown = e => { if (e.button) return; c.setPointerCapture(e.pointerId); const p = pt(e), i = this.toImg(c, ...p); down = { p, x: this.x, y: this.y, moved: false, grab: on.grab && on.grab(i, this.scale(c)) }; };
+      c.onpointermove = e => {
+        const p = pt(e), i = this.toImg(c, ...p);
+        if (down) {
+          if (Math.hypot(p[0] - down.p[0], p[1] - down.p[1]) > 4) down.moved = true;
+          if (down.grab) { down.grab(i); return; }
+          if (down.moved) { const s = this.scale(c); this.x = down.x - (p[0] - down.p[0]) / s / this.iw; this.y = down.y - (p[1] - down.p[1]) / s / this.ih; this.bound(); this.paint(); }
+        }
+        if (on.hover) on.hover(i, name);
+      };
+      c.onpointerup = () => { const d = down; down = null; if (d && d.grab) { if (on.drop) on.drop(); } else if (d && !d.moved && on.click) on.click(this.toImg(c, ...d.p), name); };
+      c.onpointerleave = () => on.hover && on.hover(null, name);
+      c.ondblclick = () => { this.z = 1; this.x = this.y = 0.5; this.paint(); };
+      new ResizeObserver(() => this.paint()).observe(c);
+    }
+  }
+  bound() { const m = 0.5 / this.z; this.x = clamp(this.x, Math.min(m, 0.5), Math.max(1 - m, 0.5)); this.y = clamp(this.y, Math.min(m, 0.5), Math.max(1 - m, 0.5)); if (this.z === 1) this.x = this.y = 0.5; }
+  scale(c) { const r = c.getBoundingClientRect(); return Math.max(1e-6, Math.min((r.width - 28) / this.iw, (r.height - 28) / this.ih)) * this.z; }
+  toImg(c, px, py) { const r = c.getBoundingClientRect(), s = this.scale(c); return [(px - r.width / 2) / s + this.x * this.iw, (py - r.height / 2) / s + this.y * this.ih]; }
+  size(w, h) { if (w !== this.iw || h !== this.ih) { const keep = Math.abs(w / h / (this.iw / this.ih) - 1) < 0.02; this.iw = w; this.ih = h; if (!keep) { this.z = 1; this.x = this.y = 0.5; } } }
+  paint() {
+    if (this.q) return;
+    this.q = requestAnimationFrame(() => {
+      this.q = 0;
+      for (const [name, c] of Object.entries(this.canvases)) { if (!c.offsetParent) continue; const [x, w, h] = fitCanvas(c), s = this.scale(c); x.translate(w / 2 - this.x * this.iw * s, h / 2 - this.y * this.ih * s); x.scale(s, s); this.draw(x, name, s); }
+    });
+  }
+}
+async function bitmapOf(file, maxPx) {
+  const b = await createImageBitmap(file), k = Math.min(1, Math.sqrt(maxPx / (b.width * b.height))), w = Math.max(1, Math.round(b.width * k)), h = Math.max(1, Math.round(b.height * k));
+  const c = el('canvas', { width: w, height: h }), x = c.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h);
+  return { canvas: c, img: { width: w, height: h, data: d.data } };
+}
+function dropZone(view, zone, load) {
+  zone.querySelector('input').onchange = e => { if (e.target.files[0]) load(e.target.files[0]); e.target.value = ''; };
+  view.addEventListener('dragover', e => { e.preventDefault(); view.classList.add('over'); });
+  view.addEventListener('dragleave', () => view.classList.remove('over'));
+  view.addEventListener('drop', e => { e.preventDefault(); view.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) load(f); });
+}
+window.addEventListener('dragover', e => e.preventDefault()); window.addEventListener('drop', e => e.preventDefault());
+
+// ------------------------------------------------------------------ palette on the page (one frequency axis)
+let palKey = '', pal = null;
+function palette() {
+  const k = JSON.stringify([colors().points, TICK(), S.set.fineSteps]);
+  if (k !== palKey) { pal = SC.makePalette(colors(), TICK(), S.set.fineSteps); palKey = k; drawTemper(); }
+  return pal;
+}
+function drawStrip(c, p, h) { const [x, w] = fitCanvas(c); const f0 = p.f[0], f1 = p.f[p.n - 1]; for (let i = 0; i < w; i++) { x.fillStyle = SC.css(p.show[SC.nearestF(p.f, f0 + (f1 - f0) * (i + 0.5) / w)]); x.fillRect(i, 0, 1.5, h); } return [x, w]; }
+function drawTemper() { if (pal) drawStrip($('temper'), pal, 7); }
+const freqCss = f => SC.css(palette().show[SC.nearestF(palette().f, f)]);
+
+// ------------------------------------------------------------------ image page: live preview
+const I = { src: null, name: '', key: '', res: null, prev: null, fills: [], sel: -1, painting: false, region: null, busy: false, dirty: false };
+const imgView = new Viewer({ orig: $('origCanvas'), prev: $('prevCanvas') }, (x, name, s) => {
+  if (!I.src) return;
+  const { iw, ih } = imgView;
+  x.imageSmoothingQuality = 'high';
+  if (name === 'orig') { x.drawImage(I.src.canvas, 0, 0, iw, ih); if (I.region) { x.imageSmoothingEnabled = false; x.drawImage(I.region, 0, 0, iw, ih); } }
+  else if (I.prev) { x.imageSmoothingEnabled = s < 1.5; x.drawImage(I.prev, 0, 0, iw, ih); }
+  if (I.hover) { x.strokeStyle = '#000'; x.lineWidth = 3 / s; const [u, v] = I.hover, r = 7 / s; for (const c of ['#000', '#fff']) { x.strokeStyle = c; x.lineWidth = (c === '#000' ? 3 : 1.2) / s; x.beginPath(); x.moveTo(u - r, v); x.lineTo(u + r, v); x.moveTo(u, v - r); x.lineTo(u, v + r); x.stroke(); } }
+}, { hover: p => { I.hover = p && p[0] >= 0 && p[1] >= 0 && p[0] < imgView.iw && p[1] < imgView.ih ? p : null; hoverImage(); imgView.paint(); }, click: clickImage });
+
+function changed() { save(); sync(); recompute(); }
+async function recompute() {
+  if (!I.src) return;
+  if (I.busy) { I.dirty = true; return; }
+  I.busy = true;
+  const spin = setTimeout(() => { $('busy').hidden = false; }, 120);
+  try {
+    do {
+      I.dirty = false;
+      const set = { ...S.set }, px = Math.round(set.widthMm / set.pixelMm), n = px * px * I.src.img.height / I.src.img.width;
+      if (n > 6e6) { toast(`That is ${(n / 1e6).toFixed(0)} million dots. Use a larger dot size or a smaller picture (limit 6 million).`, true); break; }
+      const c = colors(), r = await imgWorker('run', { colors: c, tick: TICK(), set, fills: I.fills });
+      I.res = r; I.resSet = set; I.resColors = c;
+      const cv = el('canvas', { width: r.W, height: r.H }); cv.getContext('2d').putImageData(new ImageData(r.rgba, r.W, r.H), 0, 0);
+      I.prev = cv; I.job = null; imgView.size(r.W, r.H); imgView.paint(); hoverImage(); sync();
+    } while (I.dirty);
+  } catch (e) { toast('Preview failed: ' + e.message, true); log(e.stack || e.message); }
+  clearTimeout(spin); $('busy').hidden = true; I.busy = false;
+}
+const hash = d => { let h = 2166136261; const st = Math.max(4, Math.floor(d.length / 40000)); for (let i = 0; i < d.length; i += st) h = Math.imul(h ^ d[i], 16777619); return (h >>> 0).toString(36); };
+async function useImage(src, name, saved) {              // saved: fills and width from a project file
+  I.src = src; I.name = name; I.key = name + '#' + hash(src.img.data); I.res = I.prev = I.region = I.job = null; I.sel = -1; I.painting = false;
+  if (saved) S.edits[I.key] = { ...saved, t: Date.now() };
+  const ed = S.edits[I.key]; I.fills = ed ? ed.fills : []; if (ed) S.set.widthMm = ed.widthMm;
+  imgView.size(src.img.width, src.img.height); $('imageDrop').hidden = true; imgView.paint(); sync(); paintBar();
+  if (!saved && ed && ed.fills.length) toast(`Restored ${ed.fills.length} painted area${ed.fills.length > 1 ? 's' : ''} for this picture.`);
+  imgWorker('image', { img: src.img }); recompute();
+}
+// project file: the picture itself, its color set, all picture settings and the painted areas
+const PROJECT = '.steelcolor';
+const toBase64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
+async function saveProject() {
+  if (!I.src) return toast('Choose a picture first.');
+  const src = I.src, name = I.name, { id, ...cs } = colors();
+  const p = { type: 'steelcolor-project', version: 1, saved: new Date().toISOString(), name, colors: cs, starter: id === 'starter', set: { ...S.set }, black: { ...S.black }, fills: I.fills };
+  const file = safeName(name.replace(/\.\w+$/, '')) + PROJECT;
+  try {
+    let h = null;                                        // ask where to save first: the browser only allows it right after the click
+    if (window.showSaveFilePicker) h = await showSaveFilePicker({ suggestedName: file, types: [{ description: 'SteelColor project', accept: { 'application/json': [PROJECT] } }] });
+    const pic = src.file || await new Promise(r => src.canvas.toBlob(r, 'image/png'));
+    p.image = { type: pic.type || 'image/png', data: await toBase64(pic) };
+    const blob = new Blob([JSON.stringify(p)], { type: 'application/json' });
+    if (h) { const w = await h.createWritable(); await w.write(blob); await w.close(); } else download(file, blob);
+    toast(`Saved ${h ? h.name : file}.`);
+  } catch (e) { if (e.name !== 'AbortError') toast('The project was not saved: ' + e.message, true); }
+}
+function checkColors(c) {
+  if (!c || !Array.isArray(c.points) || !(c.power > 0) || !(c.pulse > 0) || !(c.speed > 0) || !(c.interval > 0)) throw new Error('Its color set is missing or damaged.');
+  SC.fitCurve(c.points); return c;
+}
+async function openProject(file) {
+  let p, src, cs;
+  try {                                                 // read and check everything before changing anything
+    try { p = JSON.parse(await file.text()); } catch (e) { p = null; }
+    if (!p || p.type !== 'steelcolor-project' || !p.image || !p.set) throw new Error('That is not a SteelColor project file.');
+    if (p.version > 1) throw new Error('That project was saved by a newer version of this app.');
+    cs = checkColors(p.colors);
+    const pic = new Blob([Uint8Array.from(atob(p.image.data), c => c.charCodeAt(0))], { type: String(p.image.type) });
+    src = await bitmapOf(pic, 12e6); src.file = pic;
+  } catch (e) { return toast('Could not open the project. ' + e.message, true); }
+  const take = (to, from, base) => { for (const k of Object.keys(base)) to[k] = typeof from[k] === typeof base[k] && (typeof base[k] !== 'number' || isFinite(from[k])) ? from[k] : base[k]; };
+  take(S.set, p.set, SC.IMAGE_DEFAULTS); S.set.cx = +S.set.cx || 0; S.set.cy = +S.set.cy || 0;
+  S.set.pixelMm = clamp(S.set.pixelMm, 0.02, 1); S.set.widthMm = clamp(S.set.widthMm, 2, 240);
+  const b = SC.MACHINES[S.machineId].black; take(S.black, p.black || {}, b);
+  for (const [k, lo, hi] of [['power', 0.5, 100], ['freq', 1, 4000], ['speed', 10, 7000], ['interval', 0.0005, 0.2]]) S.black[k] = clamp(S.black[k], lo, hi);
+  if (!M().pulses.includes(S.black.pulse)) S.black.pulse = b.pulse;
+  const same = c => JSON.stringify([c.points, c.power, c.pulse, c.speed, c.interval, c.bidir]) === JSON.stringify([cs.points, cs.power, cs.pulse, cs.speed, cs.interval, cs.bidir]);
+  let c = colorSets().find(same);                       // reuse the color set if this browser already has it
+  if (!c) { c = { ...cs, name: String(cs.name || 'Project colors'), id: Date.now().toString(36) }; S.library = [c, ...S.library]; }
+  S.colorsId = c.id;
+  const fills = (Array.isArray(p.fills) ? p.fills : []).filter(f => f && Array.isArray(f.seed) && f.seed.length === 2 && f.seed.every(v => v >= 0 && v < 1) && f.tol > 0 && f.f > 0).map(f => ({ seed: f.seed, tol: f.tol, f: f.f }));
+  S.page = 'create'; await useImage(src, String(p.name || file.name), { fills, widthMm: S.set.widthMm });
+  save(); showPage(); toast(`Opened ${file.name}.`);
+}
+async function loadImage(file) { if (file.name.toLowerCase().endsWith(PROJECT)) return openProject(file); try { const src = await bitmapOf(file, 12e6); src.file = file; await useImage(src, file.name); } catch (e) { toast('That file could not be opened as a picture.', true); } }
+function saveEdits() { if (!I.key) return; S.edits[I.key] = { fills: I.fills, widthMm: S.set.widthMm, t: Date.now() }; const k = Object.entries(S.edits).sort((a, b) => b[1].t - a[1].t).slice(60); for (const [n] of k) delete S.edits[n]; save(); }
+function testPicture() {
+  const c = el('canvas', { width: 800, height: 400 }), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 400);
+  g.addColorStop(0, '#7fd4c4'); g.addColorStop(1, '#2f8f86'); x.fillStyle = g; x.fillRect(0, 0, 800, 400);
+  const w = x.createConicGradient(0, 205, 200); for (let i = 0; i <= 12; i++) w.addColorStop(i / 12, `hsl(${i * 30} 85% 52%)`); x.fillStyle = w; x.beginPath(); x.arc(205, 200, 150, 0, 7); x.fill();
+  ['#e02b20', '#f3b71c', '#2351c4', '#8a2fb5', '#111', '#f5f5f5', '#888', '#e8743b'].forEach((f, i) => { x.fillStyle = f; x.fillRect(430 + (i % 4) * 85, 60 + (i >> 2) * 85, 72, 72); });
+  const l = x.createLinearGradient(430, 0, 757, 0); l.addColorStop(0, '#d9261c'); l.addColorStop(0.5, '#f7c51e'); l.addColorStop(1, '#1e55d0'); x.fillStyle = l; x.fillRect(430, 250, 327, 90);
+  useImage({ canvas: c, img: { width: 800, height: 400, data: x.getImageData(0, 0, 800, 400).data } }, 'Color test picture');
+}
+const settingText = (f, c) => `${fmt(c.power, 1)} %   ${Math.round(f)} kHz   ${c.pulse} ns   ${fmt(c.speed)} mm/s   ${fmt(c.interval, 4)} mm`;
+function readout(color, text, extra) { $('readout').replaceChildren(...(text ? [color ? el('i', { style: `background:${color}` }) : '', text, el('span', {}, extra || '')] : [el('span', {}, extra || '')])); }
+function hoverImage() {
+  if (S.page !== 'create') return;
+  const r = I.res, m = $('temperMark');
+  if (!I.hover || !r) { m.hidden = true; readout('', '', I.src ? 'Point at the picture to see its laser settings. Scroll to zoom, drag to move, double-click to fit.' : ''); return; }
+  const x = Math.floor(I.hover[0] / imgView.iw * r.W), y = Math.floor(I.hover[1] / imgView.ih * r.H), k = y * r.W + x, i = r.idx[k], f = r.pal.f[i], b = r.mask && r.mask[k];
+  m.hidden = false; m.style.left = 100 * (f - r.pal.f[0]) / (r.pal.f[r.pal.n - 1] - r.pal.f[0]) + '%';
+  readout(SC.css(r.pal.show[i]), settingText(f, I.resColors), b ? `then black pass: ${S.black.power} %, ${S.black.freq} kHz, ${S.black.pulse} ns` : `${(100 * r.counts[i] / r.idx.length).toFixed(1)} % of the picture`);
+}
+// paint bucket: click an area, then slide its color along the frequency strip
+function clickImage(p) {
+  if (!I.res) return;
+  const u = p[0] / imgView.iw, v = p[1] / imgView.ih;
+  if (!I.painting || u < 0 || v < 0 || u >= 1 || v >= 1) return;
+  const r = I.res, i = r.idx[Math.floor(v * r.H) * r.W + Math.floor(u * r.W)];
+  I.fills = [...I.fills, { seed: [(Math.floor(u * r.W) + 0.5) / r.W, (Math.floor(v * r.H) + 0.5) / r.H], tol: S.fillTol || 30, f: r.pal.f[i] }];
+  I.painting = false; selectFill(I.fills.length - 1); fillChanged();
+}
+function selectFill(i) { I.sel = i; if (i >= 0) I.painting = false; sync(); paintBar(); showRegion(); }
+function fillChanged() { saveEdits(); sync(); recompute(); showRegion(); }
+async function showRegion() {
+  const f = I.fills[I.sel];
+  if (!f) { I.region = null; imgView.paint(); return; }
+  const r = await imgWorker('region', { seed: f.seed, tol: f.tol });
+  if (!r || I.fills[I.sel] !== f) return;
+  const d = new ImageData(r.W, r.H), m = r.mask;
+  for (let k = 0; k < m.length; k++) if (m[k]) { const x = k % r.W, y = (k - x) / r.W, e = !x || !y || x === r.W - 1 || y === r.H - 1 || !m[k - 1] || !m[k + 1] || !m[k - r.W] || !m[k + r.W]; d.data.set(e ? [255, 255, 255, 255] : (x + y) % 6 < 2 ? [255, 255, 255, 150] : [0, 0, 0, 40], 4 * k); }
+  I.region = el('canvas', { width: r.W, height: r.H }); I.region.getContext('2d').putImageData(d, 0, 0); imgView.paint();
+}
+let barStrip = null;
+function paintBar() {
+  const b = $('paintbar'), f = I.fills[I.sel]; $('vImage').classList.toggle('paint', I.painting); barStrip = null;
+  b.hidden = !f && !I.painting;
+  if (I.painting) { b.replaceChildren(el('span', {}, 'Click the area you want to recolor, in either picture.'), btn('Cancel', () => { I.painting = false; paintBar(); sync(); })); return; }
+  if (!f) return;
+  const c = el('canvas', { 'aria-label': 'Color along the frequency range' }), lab = el('span', { style: 'font-family:var(--num);min-width:74px;text-align:right' });
+  const cur = () => I.fills[I.sel], put = o => { I.fills = I.fills.map((q, k) => k === I.sel ? { ...q, ...o } : q); fillChanged(); };
+  barStrip = () => { if (!cur()) return; const p = palette(), [x, w] = drawStrip(c, p, 34), u = (cur().f - p.f[0]) / (p.f[p.n - 1] - p.f[0]) * w; x.lineWidth = 5; x.strokeStyle = '#000'; x.strokeRect(u - 6, 3, 12, 28); x.lineWidth = 2; x.strokeStyle = '#fff'; x.strokeRect(u - 6, 3, 12, 28); lab.textContent = Math.round(cur().f) + ' kHz'; };
+  const mv = e => { const r = c.getBoundingClientRect(), p = palette(); put({ f: p.f[0] + clamp((e.clientX - r.left) / r.width, 0, 1) * (p.f[p.n - 1] - p.f[0]) }); barStrip(); };
+  c.onpointerdown = e => { c.setPointerCapture(e.pointerId); mv(e); c.onpointermove = mv; }; c.onpointerup = () => { c.onpointermove = null; };
+  const tol = control('Area reach', () => (cur() || { tol: 30 }).tol, v => { S.fillTol = v; put({ tol: v }); }, { min: 1, max: 100, step: 1, dec: 0 }); tol.style.margin = 0;
+  b.replaceChildren(c, lab, tol, el('div', { className: 'btns' }, btn('Remove', () => { I.fills = I.fills.filter((_, k) => k !== I.sel); selectFill(-1); fillChanged(); }), btn('Done', () => selectFill(-1), 'pri')));
+  requestAnimationFrame(barStrip);
+}
+
+// ------------------------------------------------------------------ calibrate page
+const STEPS = ['g1', 'g2', 'g3', 'g4'], VIEW = { g1: 'vGrid', g2: 'vPhoto', g3: 'vRows', g4: 'vModel' };
+const C = { design: null, photo: null, marks: null, paper: null, cells: null, row: -1, ex: new Set(), lo: 0, hi: 1e9, fit: null, name: '', hover: null, state: '' };
+function goStep(id, open = true) { for (const s of STEPS) S.open[s] = false; S.open[id] = open; S.step = id; save(); showPage(); }
+function gridDesign() {
+  const g = S.grid, m = M(), freqs = SC.gridFreqs(Math.min(g.freqLo, g.freqHi), Math.max(g.freqLo, g.freqHi), g.nCols, m.tickKhz), n = g.nRows;
+  const rows = g.vary === 'pulse' ? [...g.pulses].sort((a, b) => b - a).map(p => ({ power: g.power, pulse: p })) : Array.from({ length: n }, (_, i) => ({ power: +(n === 1 ? g.powerLo : g.powerHi - (g.powerHi - g.powerLo) * i / (n - 1)).toFixed(3), pulse: g.pulse }));
+  return { name: '', vary: g.vary, rows, freqs, speed: g.speed, interval: g.interval, bidir: true, patch: g.patch, pitch: +(g.patch + 0.4).toFixed(3), mark: 1.6, margin: 1 };
+}
+function gridProblem(d) {
+  if (!d.rows.length) return 'Choose at least one pulse width.';
+  const m = M(), top = Math.max(...d.freqs); for (const r of d.rows) if (top > m.freqMax(r.pulse)) return `${r.pulse} ns pulses go up to ${m.freqMax(r.pulse)} kHz on this laser.`;
+  return '';
+}
+const rowName = r => `${fmt(r.power, 2)} %, ${r.pulse} ns`;
+const gridLabel = d => `${d.rows.length} × ${d.freqs.length}: ${d.vary === 'pulse' ? `${d.rows.map(r => r.pulse).join(', ')} ns at ${fmt(d.rows[0].power, 2)} %` : `${[...new Set([d.rows[d.rows.length - 1].power, d.rows[0].power].map(p => fmt(p, 2)))].join('–')} % at ${d.rows[0].pulse} ns`}`;
+const gridView = new Viewer({ g: $('gridCanvas') }, (x, _, s) => {
+  const d = gridDesign(), G = SC.gridGeom(d), b = G.bbox, X = u => u - b[0] + 9, Y = v => b[3] - v + 4.5, k = 1 / s;
+  const gr = x.createLinearGradient(0, 0, 0, b[3] - b[1] + 6); gr.addColorStop(0, '#5a636b'); gr.addColorStop(1, '#485058'); x.fillStyle = gr; x.fillRect(X(b[0]) - 1.5, Y(b[3]) - 1.5, b[2] - b[0] + 3, b[3] - b[1] + 3);
+  x.fillStyle = '#c9a87c'; for (const [u, v] of G.marks) x.fillRect(X(u) - d.mark / 2, Y(v) - d.mark / 2, d.mark, d.mark); x.fillRect(X(G.dot[0]) - G.dotSize / 2, Y(G.dot[1]) - G.dotSize / 2, G.dotSize, G.dotSize);
+  d.rows.forEach((r, i) => d.freqs.forEach((f, j) => { const [u, v] = G.cell(i, j), h = C.hover && C.hover[0] === i && C.hover[1] === j; x.fillStyle = h ? '#fff' : '#9aa4ac'; x.fillRect(X(u) - d.patch / 2, Y(v) - d.patch / 2, d.patch, d.patch); }));
+  x.fillStyle = cvar('--ink'); x.font = numFont(Math.min(1.3, 14 * k)); x.textAlign = 'right'; x.textBaseline = 'middle';
+  d.rows.forEach((r, i) => x.fillText(d.vary === 'pulse' ? r.pulse + ' ns' : fmt(r.power, 2) + ' %', X(b[0]) - 2.1, Y(G.cell(i, 0)[1])));
+  x.textAlign = 'center'; const st = Math.max(1, Math.ceil(46 * k / d.pitch)); d.freqs.forEach((f, j) => { if (j % st === 0) x.fillText(Math.round(f) + '', X(G.cell(0, j)[0]), Y(b[3]) - 2.6); }); x.fillText('kHz', X(b[2]) + 1.5, Y(b[3]) - 2.6);
+}, { hover: p => { const d = gridDesign(), G = SC.gridGeom(d); C.hover = null; if (p) { const j = Math.floor((p[0] - 9 + G.bbox[0] + G.W / 2) / d.pitch), i = Math.floor((G.H / 2 - (G.bbox[3] + 4.5 - p[1])) / d.pitch); if (i >= 0 && j >= 0 && i < d.rows.length && j < d.freqs.length) C.hover = [i, j]; } if (C.hover) readout('', settingText(d.freqs[C.hover[1]], { ...d, ...d.rows[C.hover[0]] }), `row ${C.hover[0] + 1}, column ${C.hover[1] + 1}`); else readout('', '', 'Each square is marked with one setting. Point at a square to see it.'); gridView.paint(); } });
+function gridChanged() { save(); const b = SC.gridGeom(gridDesign()).bbox; gridView.size(b[2] - b[0] + 14, b[3] - b[1] + 9); gridView.paint(); sync(); }
+function keepGrid(d) { const same = g => JSON.stringify([g.rows, g.freqs, g.patch, g.speed, g.interval]) === JSON.stringify([d.rows, d.freqs, d.patch, d.speed, d.interval]); const old = S.grids.find(same); if (old) { S.grids = [old, ...S.grids.filter(g => g !== old)]; return old; } const g = { ...d, id: Date.now().toString(36), created: new Date().toISOString() }; S.grids = [g, ...S.grids].slice(0, 30); save(); return g; }
+
+// photo: corner marks (found automatically, draggable) and one click on the white paper
+const COR = ['top left', 'top right', 'bottom right', 'bottom left'];
+const photoView = new Viewer({ p: $('photoCanvas') }, (x, _, s) => {
+  if (!C.photo) return;
+  x.imageSmoothingQuality = 'high'; x.drawImage(C.photo.canvas, 0, 0); const k = 1 / s, d = C.design;
+  if (C.marks && d) {
+    const G = SC.gridGeom(d), T = SC.homography(G.marks, C.marks);
+    if (T) d.rows.forEach((r, i) => d.freqs.forEach((f, j) => {
+      const [u, v] = G.cell(i, j), h = d.patch / 2, q = [[-h, -h], [h, -h], [h, h], [-h, h]], path = w => { x.beginPath(); q.forEach(([a, b], n) => { const p = T(u + a * w, v + b * w); n ? x.lineTo(...p) : x.moveTo(...p); }); x.closePath(); };
+      path(1); x.strokeStyle = '#fff'; x.lineWidth = 1.2 * k; x.stroke();
+      if (C.cells) { path(0.42); x.fillStyle = SC.css(SC.labToRgb8(C.cells[i][j].lab, C.gain)); x.fill(); x.strokeStyle = '#0007'; x.lineWidth = k; x.stroke(); }
+    }));
+    C.marks.forEach((m, i) => { for (const [c, w] of [['#000', 4], ['#ffd24a', 2]]) { x.strokeStyle = c; x.lineWidth = w * k; x.beginPath(); x.arc(m[0], m[1], 13 * k, 0, 7); x.stroke(); } x.font = numFont(14 * k); x.textAlign = 'center'; x.lineWidth = 4 * k; x.strokeStyle = '#000'; const y = m[1] + (i < 2 ? -20 : 30) * k; x.strokeText(COR[i], m[0], y); x.fillStyle = '#ffd24a'; x.fillText(COR[i], m[0], y); });
+  }
+  if (C.placing) for (const m of C.placing) for (const [c, w] of [['#000', 4], ['#ffd24a', 2]]) { x.strokeStyle = c; x.lineWidth = w * k; x.beginPath(); x.arc(m[0], m[1], 13 * k, 0, 7); x.stroke(); }
+  if (C.paper) { for (const [c, w] of [['#000', 4], ['#fff', 2]]) { x.strokeStyle = c; x.lineWidth = w * k; x.beginPath(); x.arc(C.paper.x, C.paper.y, C.paper.rad, 0, 7); x.stroke(); } }
+}, {
+  grab: (p, s) => { if (!C.marks) return null; const i = C.marks.findIndex(m => Math.hypot(m[0] - p[0], m[1] - p[1]) < 18 / s); let at = i; return i < 0 ? null : q => { C.marks = SC.orderCorners(C.marks.map((m, k) => k === at ? q : m)); at = C.marks.indexOf(q); C.cells = null; photoView.paint(); }; },
+  drop: () => extract(),
+  click: async p => { if (!C.photo || p[0] < 0 || p[1] < 0 || p[0] >= photoView.iw || p[1] >= photoView.ih) return; if (C.placing) { C.placing.push(p); photoView.paint(); if (C.placing.length === 4) { C.marks = SC.orderCorners(C.placing); C.placing = null; extract(); } tips(); return; } const rad = Math.max(8, photoView.iw * 0.012), r = await photoWorker('paper', { x: p[0], y: p[1], rad }); if (r) { C.paper = { x: p[0], y: p[1], rad, ...r }; photoView.paint(); extract(); } },
+  hover: p => { if (!C.cells || !p) { readout('', '', C.photo ? 'Drag a yellow ring to adjust a corner. Click the paper again to re-sample it.' : ''); return; } const d = C.design, G = SC.gridGeom(d), T = SC.homography(C.marks, G.marks), q = T(...p), j = Math.floor((q[0] + G.W / 2) / d.pitch), i = Math.floor((G.H / 2 - q[1]) / d.pitch); if (i >= 0 && j >= 0 && i < d.rows.length && j < d.freqs.length) readout(SC.css(SC.labToRgb8(C.cells[i][j].lab, C.gain)), settingText(d.freqs[j], { ...d, ...d.rows[i] }), `row ${i + 1}, column ${j + 1}`); else readout('', '', ''); },
+});
+function tips() {
+  const t = $('photoTip'), add = (...k) => t.replaceChildren(...k); t.hidden = !C.photo;
+  if (C.state === 'busy') return add(el('i', { className: 'spin' }), 'Looking for the four corner marks');
+  if (C.placing) return add(el('span', {}, 'Click the four corner marks, in any order. ', el('b', {}, `${4 - C.placing.length} to go.`)));
+  const manual = btn('Set corners by hand', () => { C.placing = []; C.marks = C.cells = null; photoView.paint(); tips(); });
+  const turn = btn('Rotate photo', rotatePhoto);
+  if (!C.marks) return add(el('span', {}, 'The corner marks were not found. Check that the right grid is selected and the photo is the right way up, or set the corners by hand.'), turn, manual);
+  if (!C.paper) return add(el('span', {}, 'Now ', el('b', {}, 'click the white paper'), ' to set the color balance. The small extra square belongs at the top left; rotate the photo if it is elsewhere.'), turn, manual);
+  if (C.paper.clipped > 0.02) return add(el('span', {}, 'The paper is overexposed there, so colors will be off. Click a darker part, or take a darker photo.'), manual);
+  add(el('span', {}, el('b', {}, 'Colors read.'), ' The small inner squares should match the patches around them.'), btn('Compare rows', () => goStep('g3'), 'pri'));
+}
+async function loadPhoto(file) {
+  try { C.photo = await bitmapOf(file, 16e6); } catch (e) { return toast('That file could not be opened as a photo.', true); }
+  C.marks = C.paper = C.cells = C.placing = null; C.row = -1; C.fit = null; photoView.size(C.photo.img.width, C.photo.img.height); $('photoDrop').hidden = true;
+  photoWorker('photo', { img: C.photo.img }); findMarks();
+}
+function rotatePhoto() {
+  const o = C.photo.canvas, c = el('canvas', { width: o.height, height: o.width }), x = c.getContext('2d', { willReadFrequently: true });
+  x.translate(o.height, 0); x.rotate(Math.PI / 2); x.drawImage(o, 0, 0);
+  C.photo = { canvas: c, img: { width: c.width, height: c.height, data: x.getImageData(0, 0, c.width, c.height).data } };
+  C.paper = null; photoView.size(c.width, c.height); photoWorker('photo', { img: C.photo.img }); findMarks();
+}
+async function findMarks() {
+  if (!C.photo || !C.design) return;
+  C.state = 'busy'; C.marks = C.cells = null; tips(); photoView.paint(); sync();
+  try { C.marks = await photoWorker('marks', { design: C.design }); } catch (e) { log(e.message); }
+  C.state = ''; tips(); photoView.paint(); extract();
+}
+async function extract() {
+  sync(); tips();
+  if (!C.marks || !C.paper) return;
+  try {
+    const r = await photoWorker('extract', { design: C.design, marks: C.marks, paper: C.paper.rgb });
+    C.cells = r.cells; C.thumbs = r.thumbs; C.gain = SC.displayGain(r.cells.flat().map(c => c.lab));
+    const bare = new Set(C.design.bare || []); C.scores = r.cells.map((row, i) => SC.rowScore(row.filter((_, j) => !bare.has(i + ',' + j)).map(c => c.lab)));
+    C.best = C.scores.reduce((b, s, i) => s.span > C.scores[b].span ? i : b, 0); if (C.row >= 0) fitRow();
+  } catch (e) { toast(e.message, true); }
+  photoView.paint(); tips(); sync(); drawRows();
+}
+function useGrid(g) { C.design = g; C.cells = null; C.row = -1; C.fit = null; findMarks(); sync(); }
+function drawRows() {
+  const v = $('vRows'); if (S.page !== 'calibrate' || S.step !== 'g3') return;
+  if (!C.cells) { v.replaceChildren(el('h2', {}, 'No colors yet'), el('p', { className: 'lead' }, 'Add a photo of a marked grid in step 2. Its rows will be compared here.'), btn('Go to the photo', () => goStep('g2'), 'pri')); return; }
+  const d = C.design;
+  v.replaceChildren(el('h2', {}, 'Pick the row with the widest range of colors'), el('p', { className: 'lead' }, 'Pictures use one power and one pulse width, and frequency alone picks the color. Each row shows the photo above and the measured colors below.'),
+    ...d.rows.map((r, i) => {
+      const t = C.thumbs[i], a = el('canvas', { width: t.width, height: t.height }), b = el('canvas', { width: d.freqs.length, height: 1, style: 'height:22px;image-rendering:pixelated' });
+      a.getContext('2d').putImageData(new ImageData(t.data, t.width, t.height), 0, 0); const x = b.getContext('2d'); C.cells[i].forEach((c, j) => { x.fillStyle = SC.css(SC.labToRgb8(c.lab, C.gain)); x.fillRect(j, 0, 1, 1); });
+      const s = C.scores[i], card = el('button', { type: 'button', className: 'rowcard' + (C.row === i ? ' sel' : '') }, el('div', {}, el('h4', {}, d.vary === 'pulse' ? r.pulse + ' ns' : fmt(r.power, 2) + ' %'), el('small', {}, d.vary === 'pulse' ? fmt(r.power, 2) + ' % power' : r.pulse + ' ns pulses'), i === C.best && d.rows.length > 1 ? el('div', { className: 'best' }, 'Widest range') : null), el('div', { className: 'strip' }, a, b), el('div', {}, el('small', {}, `Color range ${Math.round(100 * s.span)} %`), el('div', { className: 'meter' }, el('i', { style: `width:${100 * s.span}%` })), el('small', {}, `Strongest color ${Math.round(s.vivid)}`)));
+      if (i === C.best && C.row < 0) requestAnimationFrame(() => card.scrollIntoView({ block: 'center' }));
+      card.onclick = () => { C.row = i; C.ex = new Set(); C.lo = 0; C.hi = 1e9; C.name = `${rowName(r)}`; fitRow(); goStep('g4'); }; return card;
+    }));
+}
+function rowPoints() { const d = C.design, bare = new Set(d.bare || []), t = TICK(); return C.cells[C.row].map((c, j) => ({ f: SC.realFreq(d.freqs[j], t), lab: c.lab.map(v => +v.toFixed(3)), excluded: j < C.lo || j > C.hi || C.ex.has(j) || bare.has(C.row + ',' + j) })); }
+const lastCol = () => C.design.freqs.length - 1, colFreq = j => SC.realFreq(C.design.freqs[clamp(j, 0, lastCol())], TICK());
+const nearCol = f => C.design.freqs.reduce((b, _, j) => Math.abs(colFreq(j) - f) < Math.abs(colFreq(b) - f) ? j : b, 0);
+function setRange(lo, hi) {                             // columns; the end being moved stops 6 patches from the other
+  const n = lastCol(); C.lo = clamp(lo, 0, Math.max(0, n - 5)); C.hi = clamp(hi, Math.min(n, 5), n); fitRow();
+}
+function fitRow() {
+  try { const pts = rowPoints(); C.fit = { pts, pal: SC.makePalette({ points: pts }, TICK(), true) }; } catch (e) { C.fit = { error: e.message, pts: rowPoints() }; }
+  drawModel(); sync();
+}
+function drawModel() {
+  const v = $('vModel'); if (S.page !== 'calibrate' || S.step !== 'g4') return;
+  if (!C.fit) { v.replaceChildren(el('h2', {}, 'No row chosen yet'), el('p', { className: 'lead' }, 'Choose the best row in step 3 and its colors are fitted right away.'), btn('Compare rows', () => goStep('g3'), 'pri')); return; }
+  if (C.fit.error) { v.replaceChildren(el('h2', {}, 'These patches cannot be fitted'), el('p', { className: 'lead' }, C.fit.error), btn('Use the whole row', () => { C.ex = new Set(); setRange(0, 1e9); }, 'pri')); return; }
+  const strip = el('canvas', { style: 'height:150px' }), ab = el('canvas', { style: 'aspect-ratio:1' }), r = C.design.rows[C.row], p = C.fit.pal;
+  v.replaceChildren(el('h2', {}, `Your colors at ${rowName(r)}`), el('p', { className: 'lead' }, 'The smooth band is what pictures can use. The squares are the patches you measured; click one that looks wrong, such as a scratched one, to leave it out.'), el('div', { className: 'plate' }, strip),
+    el('div', { className: 'cols' }, el('div', { className: 'plate' }, ab), el('div', { className: 'plate' }, el('h4', { style: 'margin:0 0 6px;font:600 16px var(--num)' }, 'What this covers'), el('p', {}, coverText(p)), el('p', { className: 'hint' }, `Typical error ${p.err.toFixed(1)} ΔE when each patch is predicted from the others. Below about 3 is good.`), el('p', { className: 'hint' }, 'The chart shows hue as direction and strength as distance from the center.'))));
+  requestAnimationFrame(() => {
+    if (!ab.clientWidth) return;                        // already replaced by a newer drawing
+    const [x, w] = fitCanvas(strip), f0 = colFreq(0), f1 = colFreq(lastCol()), used = f => f >= p.f[0] - 1e-6 && f <= p.f[p.n - 1] + 1e-6, px = f => (f - f0) / (f1 - f0) * w, sq = Math.min(26, w / C.fit.pts.length - 3), hits = [];
+    for (let i = 0; i < w; i++) { const f = f0 + (f1 - f0) * (i + 0.5) / w; x.fillStyle = used(f) ? SC.css(p.rgb[SC.nearestF(p.f, f)]) : cvar('--field'); x.fillRect(i, 0, 1.5, 78); }
+    x.fillStyle = cvar('--ink'); if (C.lo > 0) x.fillRect(px(p.f[0]) - 1, 0, 2, 84); if (C.hi < lastCol()) x.fillRect(px(p.f[p.n - 1]) - 1, 0, 2, 84);
+    C.fit.pts.forEach((q, j) => { const u = clamp(px(q.f), sq / 2 + 1, w - sq / 2 - 1); x.globalAlpha = q.excluded ? 0.25 : 1; x.fillStyle = SC.css(SC.labToRgb8(q.lab, p.gain)); x.fillRect(u - sq / 2, 88, sq, 26); x.globalAlpha = 1; if (C.ex.has(j)) { x.strokeStyle = cvar('--stop'); x.lineWidth = 2; x.beginPath(); x.moveTo(u - sq / 2, 88); x.lineTo(u + sq / 2, 114); x.stroke(); } if (j >= C.lo && j <= C.hi) hits.push([u, j]); });
+    x.fillStyle = cvar('--mute'); x.font = numFont(13); x.textAlign = 'center'; const st = [20, 50, 100, 200, 500].find(s => (f1 - f0) / s * 52 < w) || 1000; for (let f = Math.ceil(f0 / st) * st; f <= f1; f += st) { x.fillRect(px(f), 118, 1, 6); x.fillText(f + (f + st > f1 ? ' kHz' : ''), clamp(px(f), 20, w - 26), 140); }
+    strip.style.cursor = 'pointer'; strip.onclick = e => { const b = strip.getBoundingClientRect(), u = e.clientX - b.left, t = e.clientY - b.top; const h = hits.find(([a]) => Math.abs(a - u) <= sq / 2 + 1); if (h && t > 84 && t < 118) { C.ex.has(h[1]) ? C.ex.delete(h[1]) : C.ex.add(h[1]); fitRow(); } };
+    strip.onmousemove = e => { const b = strip.getBoundingClientRect(), f = f0 + (e.clientX - b.left) / b.width * (f1 - f0); if (!used(f)) readout('', '', 'Outside the frequencies you chose to use.'); else readout(SC.css(p.rgb[SC.nearestF(p.f, f)]), settingText(p.f[SC.nearestF(p.f, f)], { ...C.design, ...r })); };
+    const [y, W] = fitCanvas(ab), m = Math.max(40, ...p.lab.map(l => Math.hypot(l[1], l[2]))) * 1.12, R = W / 2 - 14, X = a => W / 2 + a / m * R, Y = b => W / 2 - b / m * R;
+    y.strokeStyle = cvar('--line'); for (let c = 20; c < m; c += 20) { y.beginPath(); y.arc(W / 2, W / 2, c / m * R, 0, 7); y.stroke(); }
+    y.fillStyle = cvar('--mute'); y.font = numFont(13); y.textAlign = 'center'; for (const [h, n] of [[95, 'yellow'], [30, 'red'], [325, 'purple'], [270, 'blue'], [200, 'teal'], [145, 'green']]) { const t = h * Math.PI / 180; y.fillText(n, W / 2 + Math.cos(t) * (R - 8), W / 2 - Math.sin(t) * (R - 8) + 4); }
+    y.lineWidth = 9; y.lineCap = 'round'; for (let i = 1; i < p.n; i++) { y.strokeStyle = SC.css(p.rgb[i]); y.beginPath(); y.moveTo(X(p.lab[i - 1][1]), Y(p.lab[i - 1][2])); y.lineTo(X(p.lab[i][1]), Y(p.lab[i][2])); y.stroke(); }
+    for (const q of C.fit.pts) if (!q.excluded) { y.beginPath(); y.arc(X(q.lab[1]), Y(q.lab[2]), 4, 0, 7); y.fillStyle = SC.css(SC.labToRgb8(q.lab, p.gain)); y.fill(); y.lineWidth = 1.2; y.strokeStyle = cvar('--ink'); y.stroke(); }
+  });
+}
+function coverText(p) {
+  const n = [['red', 0, 55], ['gold', 55, 100], ['green', 100, 180], ['teal', 180, 245], ['blue', 245, 295], ['purple', 295, 345], ['red', 345, 360]], has = new Set(p.lab.filter(l => Math.hypot(l[1], l[2]) >= 12).map(l => { const h = (Math.atan2(l[2], l[1]) * 180 / Math.PI + 360) % 360; return n.find(q => h >= q[1] && h < q[2])[0]; }));
+  const all = ['red', 'gold', 'green', 'teal', 'blue', 'purple'], miss = all.filter(c => !has.has(c)); return `Has ${all.filter(c => has.has(c)).join(', ') || 'only greys'}.` + (miss.length ? ` No ${miss.join(' or ')}: pictures use the nearest color instead.` : '');
+}
+function saveColors() {
+  if (!C.fit || C.fit.error) return;
+  const d = C.design, r = d.rows[C.row], c = { id: Date.now().toString(36), name: C.name || rowName(r), machine: S.machineId, power: r.power, pulse: r.pulse, speed: d.speed, interval: d.interval, bidir: d.bidir, points: C.fit.pts, created: new Date().toISOString() };
+  S.library = [c, ...S.library]; S.colorsId = c.id; save(); toast(`Saved "${c.name}". Pictures now use these colors.`); S.page = 'create'; showPage(); changed();
+}
+function finerStrip() { const p = C.fit.pal, r = C.design.rows[C.row]; Object.assign(S.grid, { vary: 'power', nRows: 1, powerLo: r.power, powerHi: r.power, pulse: r.pulse, freqLo: Math.round(p.f[0]), freqHi: Math.round(p.f[p.n - 1]), nCols: 40, speed: C.design.speed, interval: C.design.interval }); gridChanged(); goStep('g1'); toast('Test grid set to a single finer row at this power and pulse width.'); }
+
+// ------------------------------------------------------------------ laser
+const L = { drv: null, name: '', running: '', t0: 0, est: 0, prog: 0, framed: '', loop: false };
+class UsbTransport {
+  static async open(m) {
+    if (!navigator.usb) throw new Error('This browser cannot talk to USB devices. Open the page in Chrome or Edge on a computer.');
+    const u = m.usb, known = (await navigator.usb.getDevices()).find(d => d.vendorId === u.vendorId && d.productId === u.productId);
+    const dev = known || await navigator.usb.requestDevice({ filters: [{ vendorId: u.vendorId, productId: u.productId }] });
+    try { await dev.open(); if (!dev.configuration) await dev.selectConfiguration(1); await dev.claimInterface(0); } catch (e) { try { await dev.close(); } catch (e2) { /* was not open */ } throw new Error('The laser is connected but another program is using it. Close LightBurn or EZCAD, then try again. (' + e.message + ')'); }
+    return new UsbTransport(dev, u);
+  }
+  constructor(dev, u) { this.dev = dev; this.u = u; }
+  limit(p, what) { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error(`The controller did not respond (${what}).`)), 5000); })]).finally(() => clearTimeout(t)); }
+  async write(b) { const r = await this.limit(this.dev.transferOut(this.u.out, b), 'sending'); if (r.status !== 'ok' || r.bytesWritten !== b.length) throw new Error('USB transfer failed: ' + r.status); }
+  async read(n) { const r = await this.limit(this.dev.transferIn(this.u.in, n), 'reading'); if (r.status !== 'ok' || r.data.byteLength < n) throw new Error('USB transfer failed: ' + r.status); return new Uint8Array(r.data.buffer, r.data.byteOffset, r.data.byteLength); }
+  async close() { try { await this.dev.releaseInterface(0); } catch (e) { /* unplugged */ } try { await this.dev.close(); } catch (e) { /* unplugged */ } }
+}
+class PracticeTransport { async write(b) { this.n = (this.n || 0) + 1; if (b.length > 12) await sleep(2); } async read() { return new Uint8Array(Uint16Array.of(0, 0, 0, 0x20).buffer); } async close() {} }
+const b64u16 = s => new Uint16Array(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer);
+function lensTable(m) { if (m.lens === 'none') return null; if (m.lens === 'file' && S.lens[S.machineId]) return b64u16(S.lens[S.machineId]); return b64u16(DATA.lens); }
+async function connect() {
+  if (L.running) return;
+  if (L.drv) { const d = L.drv; L.drv = null; L.framed = ''; await d.close(); log('Disconnected'); sync(); return; }
+  const m = M(); L.busy = true; sync();
+  let io;
+  try {
+    io = S.practice ? new PracticeTransport() : await UsbTransport.open(m);
+    const d = new SC.DRIVERS[m.driver](m, io, sleep, log), info = await d.init(lensTable(m));
+    L.drv = d; log(S.practice ? 'Practice mode: nothing is sent to a laser' : `Connected. Controller ${info.serial}, version ${info.version}`);
+  } catch (e) { if (io) await io.close(); if (e.name !== 'NotFoundError') { toast(e.message, true); log(e.message); } else S.open.machine = true; }
+  L.busy = false; sync();
+}
+if (navigator.usb) navigator.usb.addEventListener('disconnect', e => { if (L.drv && L.drv.io.dev === e.device) { L.drv = null; L.framed = ''; toast('The laser was unplugged or switched off.', true); sync(); } });
+function currentJob() {
+  if (S.page === 'calibrate') { const d = gridDesign(), k = JSON.stringify([d, S.black]); if (C.jobKey !== k) { C.jobKey = k; C.job = { job: SC.gridJob(d, S.black, TICK()), problem: gridProblem(d), grid: d }; C.job.est = SC.estimateJob(C.job.job); } return { title: 'Test grid', ...C.job }; }
+  if (!I.res) return null;
+  const k = JSON.stringify([S.black, S.set.cx, S.set.cy]);
+  if (!I.job || I.jobKey !== k) { const s = { ...I.resSet, cx: S.set.cx, cy: S.set.cy }; I.jobKey = k; I.job = { job: SC.imageJob(I.res, s, I.resColors, S.black, TICK(), I.name) }; const c = I.resColors; if (c.power > 100 || I.res.pal.f[I.res.pal.n - 1] > M().freqMax(c.pulse) * 1.001) I.job.problem = 'These colors use settings beyond the limits of this laser.'; I.job.est = SC.estimateJob(I.job.job, M().timing); if (I.res.mask && S.black.freq > M().freqMax(S.black.pulse)) I.job.problem = `The black pass frequency is above this laser's limit for ${S.black.pulse} ns.`; }
+  return { title: I.name, ...I.job, stale: I.busy };
+}
+const boxKey = j => S.page + j.job.bbox.map(v => v.toFixed(3)).join();
+function jobProblem(j) { const h = M().fieldMm / 2, b = j.job.bbox; if (Math.min(b[0], b[1]) < -h || Math.max(b[2], b[3]) > h) return `Does not fit the ${fmt(M().fieldMm, 1)} mm field.`; return j.problem || ''; }
+function dock() {
+  const j = L.running === 'mark' ? null : currentJob(), chip = $('chip'), on = !!L.drv, bf = $('bFrame'), bs = $('bStart');
+  chip.className = 'chip' + (on ? ' on' : '') + (L.running === 'mark' ? ' fire' : ''); $('chipText').textContent = `${M().name.split(' ').pop()}: ${L.running === 'mark' ? 'marking' : L.busy ? 'connecting' : on ? (S.practice ? 'practice mode' : 'connected') : 'connect'}`;
+  if (L.running === 'mark') { $('bar').firstChild.style.width = 100 * L.prog + '%'; const left = Math.max(0, L.est - (Date.now() - L.t0) / 1000); $('jobName').textContent = 'Marking ' + L.name; $('jobInfo').textContent = `${Math.round(100 * L.prog)} % sent, about ${dur(left)} left`; }
+  else {
+    $('bar').firstChild.style.width = 0; let info = '', name = j ? j.title : 'Nothing to mark yet';
+    if (j) { const b = j.job.bbox, p = jobProblem(j), k = boxKey(j); if (L.framed && L.framed !== k) L.framed = ''; info = p || `${fmt(b[2] - b[0], 1)} × ${fmt(b[3] - b[1], 1)} mm, about ${dur(j.est.seconds)}. ` + (L.running === 'frame' ? 'Framing with the red dot.' : !on ? 'Connect the laser to mark it.' : !L.framed ? 'Frame it to check the position.' : 'Ready.'); j.bad = !!p; }
+    else info = S.page === 'create' ? 'Choose a picture first.' : '';
+    $('jobName').textContent = name; $('jobInfo').textContent = info;
+  }
+  const can = on && j && !j.bad && !L.running;
+  bf.textContent = L.running === 'frame' ? 'Stop framing' : 'Frame'; bf.disabled = L.running !== 'frame' && !can;
+  bs.disabled = !(can && L.framed && !j.stale); $('bStop').disabled = !on;
+}
+async function frame() {
+  if (L.running === 'frame') { L.loop = false; L.drv.stop(); return; }
+  const j = currentJob(), k = boxKey(j); L.running = 'frame'; L.loop = true; L.framed = ''; sync();
+  try { while (L.loop && L.drv) { if (!await L.drv.frame(j.job.bbox)) break; L.framed = k; sync(); } L.framed = k; } catch (e) { L.framed = ''; toast(e.message, true); log(e.message); }
+  L.running = ''; sync();
+}
+async function start() {
+  const j = currentJob(); if (!j || j.stale || !L.drv || L.framed !== boxKey(j) || L.running) return;
+  const b = j.job.bbox, img = S.page === 'create', d = $('confirm');
+  $('confirmBody').replaceChildren(el('dl', { className: 'kv' }, el('dt', {}, 'Job'), el('dd', {}, j.title), el('dt', {}, 'Area'), el('dd', {}, `${fmt(b[2] - b[0], 1)} × ${fmt(b[3] - b[1], 1)} mm`), el('dt', {}, 'Time'), el('dd', {}, 'about ' + dur(j.est.seconds)), ...(img ? [el('dt', {}, 'Colors'), el('dd', {}, I.resColors.name)] : [])), el('div', { className: 'note' }, S.practice ? 'Practice mode: nothing is sent to a laser.' : 'This is a class 4 laser. Close the enclosure or wear eye protection for its wavelength, run the extraction, and stay with the machine.'));
+  d.returnValue = 'no'; d.showModal(); await new Promise(r => { d.onclose = r; });
+  if (d.returnValue !== 'yes' || L.running || !L.drv) { sync(); return; }
+  const made = img ? null : keepGrid(j.grid);
+  Object.assign(L, { running: 'mark', t0: Date.now(), est: j.est.seconds, prog: 0, name: j.title }); sync(); log(`Started ${j.title}: ${dur(j.est.seconds)} estimated`);
+  let lock = null, last = 0; try { lock = await navigator.wakeLock.request('screen'); } catch (e) { /* not supported */ }
+  try {
+    const ok = await L.drv.mark(j.job, p => { L.prog = p; if (Date.now() - last > 200) { last = Date.now(); dock(); } });
+    const t = dur((Date.now() - L.t0) / 1000); log(ok ? `Finished in ${t}` : `Stopped after ${t}`); toast(ok ? `Finished in ${t}.` + (img ? '' : ' Take a photo with white paper beside the plate, then go to step 2.') : 'Stopped. The laser is off.'); if (ok && made) { L.running = ''; Object.assign(C, { design: made, photo: null, marks: null, paper: null, cells: null, placing: null, row: -1, fit: null }); $('photoDrop').hidden = false; if (S.page === 'calibrate') goStep('g2'); }
+  } catch (e) { toast('Marking stopped: ' + e.message, true); log(e.message); }
+  if (lock) lock.release(); L.running = ''; sync();
+}
+async function stop() { if (!L.drv) return; L.loop = false; log('Stop pressed'); try { await L.drv.stop(); } catch (e) { toast('The stop command did not get through: ' + e.message + ' Use the emergency stop on the laser.', true); } sync(); }
+$('bFrame').onclick = frame; $('bStart').onclick = start; $('bStop').onclick = stop; $('chip').onclick = () => { if (!L.drv) connect(); else { S.open.machine = true; sync(); $('side').scrollTop = 0; } };
+addEventListener('keydown', e => { if (e.key === 'Escape' && L.running) { e.preventDefault(); stop(); } });
+addEventListener('beforeunload', e => { if (L.running === 'mark') { e.preventDefault(); e.returnValue = ''; } });
+
+// ------------------------------------------------------------------ cards
+const set = (k, o = S.set, after = changed) => [() => o[k], v => { o[k] = v; after(); }];
+const mset = k => [() => M()[k], v => { S.machine[S.machineId] = { ...S.machine[S.machineId], [k]: v }; save(); sync(); }];
+const locked = () => !!L.drv;
+const mOnly = f => v => { if (locked()) { toast('Disconnect the laser before changing its setup.'); sync(); return; } f(v); };
+const mc = (label, k, o) => { const [g, s] = mset(k); return control(label, g, mOnly(s), { slider: false, ...o }); };
+card('machine', 'both', 'Laser', () => `${M().name}${L.drv ? (S.practice ? ', practice' : ', connected') : ''}`, (() => {
+  const b = btn('', connect, 'pri'); syncers.push(() => { b.textContent = L.drv ? 'Disconnect' : L.busy ? 'Connecting' : 'Connect'; b.disabled = !!L.running || !!L.busy; });
+  const lens = select(() => [['builtin', SC.MACHINES[S.machineId].lensName], ...(S.lens[S.machineId] ? [['file', S.lens.name || 'Your file']] : []), ['none', 'No correction']], () => M().lens, mOnly(mset('lens')[1]));
+  const open = btn('Load .cor file', mOnly(async () => { const f = await pickFile('.cor'); if (!f) return; try { const t = SC.readCor(await f.arrayBuffer()); S.lens[S.machineId] = btoa(String.fromCharCode(...new Uint8Array(t.buffer).subarray(0, 30000)) + String.fromCharCode(...new Uint8Array(t.buffer).subarray(30000))); S.lens.name = f.name; mset('lens')[1]('file'); } catch (e) { toast(e.message, true); } }));
+  return [labelled('Machine', select(() => Object.entries(SC.MACHINES).map(([k, m]) => [k, m.name]), () => S.machineId, mOnly(v => { S.machineId = v; changed(); }))), (() => { const p = hint(''); syncers.push(() => { p.textContent = M().detail; }); return p; })(),
+    el('div', { className: 'btns' }, b), toggle('Practice mode', () => S.practice, mOnly(v => { S.practice = v; save(); sync(); }), 'Try every step without a laser. Nothing is sent.'),
+    navigator.usb ? hint('Close LightBurn and EZCAD first: only one program can use the laser. The USB driver that LightBurn installs works here too.') : el('div', { className: 'note bad' }, 'This browser cannot talk to the laser. Use Chrome or Edge on a computer. Everything else works.'),
+    more('Lens and field', mc('Field size', 'fieldMm', { min: 20, max: 1000, unit: 'mm' }), el('div', { className: 'two' }, mc('Scale X', 'scaleX', { min: 0.8, max: 1.2, dec: 5, step: 0.001 }), mc('Scale Y', 'scaleY', { min: 0.8, max: 1.2, dec: 5, step: 0.001 })), labelled('Lens correction', lens), el('div', { className: 'btns' }, open),
+      toggle('Swap X and Y', mset('swapXY')[0], mOnly(mset('swapXY')[1])), toggle('Flip X', mset('flipX')[0], mOnly(mset('flipX')[1])), toggle('Flip Y', mset('flipY')[0], mOnly(mset('flipY')[1])), el('div', { className: 'btns' }, btn('Reset to machine defaults', mOnly(() => { delete S.machine[S.machineId]; save(); sync(); })))),
+    more('Activity log', el('div', { className: 'log', id: 'log' }))];
+})());
+// calibrate
+const gset = k => set(k, S.grid, gridChanged), shown = (e, f) => { syncers.push(() => { e.hidden = !f(); }); return e; }, pulseSel = (g, s) => select(() => M().pulses.map(p => [String(p), p + ' ns']), () => String(g()), v => s(+v));
+card('g1', 'calibrate', 'Test grid', () => gridLabel(gridDesign()), [
+  labelled('Rows try different', choice([['power', 'Power'], ['pulse', 'Pulse width']], ...gset('vary'))),
+  shown(el('div', {}, el('div', { className: 'two' }, control('Power from', ...gset('powerLo'), { min: 0.5, max: 100, unit: '%', slider: false }), control('to', ...gset('powerHi'), { min: 0.5, max: 100, unit: '%', slider: false })), control('Rows', () => S.grid.nRows, v => gset('nRows')[1](Math.round(v)), { min: 1, max: 20, step: 1, dec: 0 }), labelled('Pulse width', pulseSel(...gset('pulse')))), () => S.grid.vary === 'power'),
+  shown(el('div', {}, labelled('Pulse widths', (() => { const d = el('div', { className: 'chips' }); syncers.push(() => d.replaceChildren(...M().pulses.map(p => { const b = el('button', { type: 'button', 'aria-pressed': S.grid.pulses.includes(p) }, p + ' ns'); b.onclick = () => { S.grid.pulses = S.grid.pulses.includes(p) ? S.grid.pulses.filter(q => q !== p) : [...S.grid.pulses, p]; gridChanged(); }; return b; }))); return d; })()), control('Power', ...gset('power'), { min: 0.5, max: 100, unit: '%', slider: false })), () => S.grid.vary === 'pulse'),
+  el('div', { className: 'two' }, control('Frequency from', ...gset('freqLo'), { min: 1, max: 4000, step: 10, unit: 'kHz', slider: false }), control('to', ...gset('freqHi'), { min: 1, max: 4000, step: 10, unit: 'kHz', slider: false })),
+  control('Columns', () => S.grid.nCols, v => gset('nCols')[1](Math.round(v)), { min: 6, max: 60, step: 1, dec: 0 }),
+  (() => { const n = el('div', { className: 'note' }); syncers.push(() => { const d = gridDesign(), p = gridProblem(d); n.className = 'note' + (p ? ' bad' : ''); const lo = Math.min(S.grid.freqLo, S.grid.freqHi), hi = Math.max(S.grid.freqLo, S.grid.freqHi), c = SC.freqCount(lo, hi, TICK()); n.textContent = p || `The laser can make ${c} different frequencies between ${fmt(lo, 1)} and ${fmt(hi, 1)} kHz. ` + (c < S.grid.nCols ? `The grid uses all of them, so it has ${c} columns.` : `The grid uses ${d.freqs.length} of them, spaced as evenly as possible.`); }); return n; })(),
+  more('Speed and size', control('Speed', ...gset('speed'), { min: 10, max: 7000, step: 50, unit: 'mm/s', slider: false }), control('Line spacing', ...gset('interval'), { min: 0.0005, max: 0.2, step: 0.0005, dec: 4, unit: 'mm', slider: false }), control('Patch size', ...gset('patch'), { min: 0.8, max: 6, step: 0.2, unit: 'mm', slider: false }), hint('Pictures use the same speed and line spacing as the grid they were calibrated with. Both change the colors.')),
+  hint('Frame and start the grid from the bar at the bottom. Then photograph it.'),
+], 1);
+card('g2', 'calibrate', 'Photo', () => C.cells ? 'Colors read' : C.photo ? 'In progress' : 'No photo yet', [
+  labelled('Which grid is in the photo?', select(() => [['', S.grids.length ? 'Choose a grid' : 'No grids marked yet'], ...S.grids.map(g => [g.id, `${gridLabel(g)}${g.created ? ', ' + new Date(g.created).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}`])], () => C.design ? C.design.id || '' : '', v => { const g = S.grids.find(q => q.id === v); if (g) useGrid(g); })),
+  el('div', { className: 'btns' }, btn('Use the grid in step 1', () => useGrid(keepGrid(gridDesign()))), btn('Open grid file', async () => { const f = await pickFile('.json'); if (!f) return; try { const j = JSON.parse(await f.text()); useGrid(keepGrid(j.spec ? SC.importPythonGrid(j) : j.rows && j.freqs ? j : (() => { throw new Error('That is not a test grid file.'); })())); } catch (e) { toast(e.message, true); } })),
+  el('div', { className: 'btns' }, btn('Choose photo', async () => { const f = await pickFile('image/*'); if (f) loadPhoto(f); }, 'pri'), btn('Save grid file', () => { const g = C.design || gridDesign(); download(safeName('grid ' + gridLabel(g).replace(/[:×]/g, '')) + '.json', new Blob([JSON.stringify(g)])); })),
+  hint('Use soft, even light from a large source such as a light tent. Keep the white paper in the same light and do not let it blow out to pure white. A slightly dark photo is better than a bright one.'),
+], 2);
+card('g3', 'calibrate', 'Best row', () => C.row >= 0 && C.cells ? rowName(C.design.rows[C.row]) : '', [hint('The goal is one power and one pulse width that give as many different colors as possible. Click a row to choose it.')], 3);
+const nameBox = el('input', { className: 'txt', type: 'text', 'aria-label': 'Name' }); nameBox.oninput = () => { C.name = nameBox.value; }; syncers.push(() => { if (document.activeElement !== nameBox) nameBox.value = C.name; });
+card('g4', 'calibrate', 'Color model', () => C.fit && C.fit.pal ? `${Math.round(C.fit.pal.f[0])}–${Math.round(C.fit.pal.f[C.fit.pal.n - 1])} kHz` : '', [labelled('Name', nameBox),
+  shown(el('div', {}, control('Lowest frequency', () => C.cells && C.row >= 0 ? colFreq(C.lo) : 0, v => { if (C.cells && C.row >= 0) setRange(Math.min(nearCol(v), Math.min(C.hi, lastCol()) - 5), C.hi); }, { min: 0, max: 1, bounds: () => [colFreq(0), colFreq(lastCol())], step: 1, dec: 0, unit: 'kHz' }),
+    control('Highest frequency', () => C.cells && C.row >= 0 ? colFreq(C.hi) : 0, v => { if (C.cells && C.row >= 0) setRange(C.lo, Math.max(nearCol(v), C.lo + 5)); }, { min: 0, max: 1, bounds: () => [colFreq(0), colFreq(lastCol())], step: 1, dec: 0, unit: 'kHz' }),
+    hint('Leave out weak or gray colors at either end of the row. The limits stop at measured patches, and pictures use only the frequencies between them.')), () => !!C.cells && C.row >= 0 && lastCol() > 5), (() => { const a = btn('Save and use for pictures', saveColors, 'pri'), b = btn('Mark a finer strip', finerStrip); syncers.push(() => { a.disabled = b.disabled = !(C.fit && C.fit.pal); }); return el('div', { className: 'btns' }, a, b); })(), hint('A finer strip repeats only this row with 40 frequencies. It gives a more accurate color model than one row of a large grid.')], 4);
+syncers.push(() => { const d = { g1: S.grids.length > 0, g2: !!C.cells, g3: C.row >= 0, g4: S.library.length > 0 }; for (const k of STEPS) if (cards[k]) cards[k].c.classList.toggle('done', d[k] && !S.open[k]); });
+// create
+const colSel = select(() => colorSets().map(c => [c.id, c.name]), () => colors().id, v => { S.colorsId = v; changed(); paintBar(); });
+card('image', 'create', 'Picture and size', () => I.src ? `${fmt(S.set.widthMm, 1)} mm wide` : '', [
+  el('div', { className: 'btns', style: 'margin-top:6px' }, btn('Choose picture', async () => { const f = await pickFile('image/*'); if (f) loadImage(f); }), btn('Save preview', () => { if (I.prev) I.prev.toBlob(b => download(safeName(I.name.replace(/\.\w+$/, '')) + ' on steel.png', b)); })),
+  control('Width', () => S.set.widthMm, v => { S.set.widthMm = v; if (I.key) saveEdits(); changed(); }, { min: 2, max: 240, smax: 150, step: 1, unit: 'mm' }),
+  (() => { const h = hint(''); syncers.push(() => { h.textContent = I.src ? `Height ${fmt(S.set.widthMm * I.src.img.height / I.src.img.width, 1)} mm` : ''; }); return h; })(),
+  labelled('Steel colors', colSel), shown(el('div', { className: 'note' }, 'These starter colors were measured on one GM100 and one sheet of 304 stainless. For good results on your own laser, make a test grid on the Calibrate page.'), () => colors().id === 'starter'),
+  more('Position and dot size', control('Dot size', ...set('pixelMm'), { min: 0.02, max: 1, smin: 0.05, smax: 0.3, step: 0.01, unit: 'mm' }), el('div', { className: 'two' }, control('Center X', ...set('cx', S.set, () => { save(); sync(); }), { min: -200, max: 200, unit: 'mm', slider: false }), control('Center Y', ...set('cy', S.set, () => { save(); sync(); }), { min: -200, max: 200, unit: 'mm', slider: false }))),
+  more('Share or remove color sets', el('div', { className: 'btns' }, btn('Export', () => { const c = colors(); download(safeName(c.name) + '.steelcolor.json', new Blob([JSON.stringify({ type: 'steelcolor-colors', ...c }, null, 1)])); }), btn('Import', async () => { const f = await pickFile('.json'); if (!f) return; try { const c = JSON.parse(await f.text()); if (c.type !== 'steelcolor-colors') throw new Error('That is not a color set file.'); checkColors(c); delete c.type; c.id = Date.now().toString(36); S.library = [c, ...S.library]; S.colorsId = c.id; changed(); } catch (e) { toast(e.message, true); } }),
+    (() => { const b = btn('Remove', () => { const c = colors(); if (c.id !== 'starter' && confirm(`Remove "${c.name}"? This cannot be undone.`)) { S.library = S.library.filter(q => q.id !== c.id); S.colorsId = 'starter'; changed(); } }); syncers.push(() => { b.disabled = colors().id === 'starter'; }); return b; })())),
+]);
+const resetTo = keys => el('div', { className: 'btns' }, btn('Reset these', () => { for (const k of keys) S.set[k] = SC.IMAGE_DEFAULTS[k]; document.activeElement.blur(); changed(); }));
+card('color', 'create', 'Color', () => `vibrance ${fmt(S.set.vibrance, 2)}`, [
+  control('Vibrance', ...set('vibrance'), { min: 0, max: 3, smax: 2, step: 0.05, hint: 'Boosts dull colors more than strong ones.' }), control('Saturation', ...set('saturation'), { min: 0, max: 3, smax: 2, step: 0.05 }), control('Brightness', ...set('exposure'), { min: -50, max: 50, smin: -30, smax: 30, step: 1 }),
+  control('Grays only below', ...set('greyChroma'), { min: 0, max: 100, smax: 40, step: 1, hint: 'Picture colors stronger than this never turn gray on the steel. Lower it to keep more color; 100 turns this off.' }),
+  more('Fine control', control('Use full light-to-dark range', ...set('lightnessRemap'), { min: 0, max: 1, step: 0.05 }), control('Lightness priority', ...set('lightnessWeight'), { min: 0, max: 1, step: 0.05, hint: 'Lower values protect hue; higher values protect shading.' }), control('Strength priority', ...set('chromaWeight'), { min: 0, max: 1, step: 0.05, hint: 'How closely color strength must match, compared with hue.' })), resetTo(['vibrance', 'saturation', 'exposure', 'greyChroma', 'lightnessRemap', 'lightnessWeight', 'chromaWeight'])]);
+const gapText = () => { const g = palette().gap; return g ? `These colors have nothing between hue ${Math.round(g.lo)}° and ${Math.round(g.hi)}°.` : 'These colors cover every hue, so nothing is replaced.'; };
+const anchorCss = side => { const p = palette(), k = side ? S.set.targetHigh : S.set.targetLow; if (k > 0) return freqCss(k); if (!p.gap) return ''; const h = side ? p.gap.ahi : p.gap.alo; let b = 0, d = 1e9; p.lab.forEach((l, i) => { const e = Math.hypot(l[1], l[2]) >= 8 ? Math.abs((Math.atan2(l[2], l[1]) * 180 / Math.PI - h + 540) % 360 - 180) : 1e9; if (e < d) { d = e; b = i; } }); return SC.css(p.show[b]); };
+card('gap', 'create', 'Missing greens', () => S.set.hueCutOn ? `become ${S.set.targetHigh > 0 ? Math.round(S.set.targetHigh) + ' kHz' : 'nearest color'}` : 'off', [
+  toggle('Replace hues the steel cannot make', ...set('hueCutOn'), 'Without this, greens tend to turn gray.'), (() => { const h = hint(''); syncers.push(() => { h.textContent = gapText(); }); return h; })(),
+  toggle('Keep yellows and oranges', ...set('yellowOn'), 'Strong yellows stay gold, whatever the settings below say.'),
+  more('What counts as yellow', control('Up to hue', ...set('yellowTo'), { min: 80, max: 150, step: 1, unit: '°', hint: 'Raise it if greenish yellows still turn teal.' }), control('Color strength above', ...set('yellowMin'), { min: 0, max: 120, smax: 80, step: 1, hint: 'Lower it to keep paler yellows. Too low, and olive backgrounds turn gold.' })),
+  control('Greens and teals become', ...set('targetHigh'), { min: 0, max: 4000, smin: 0, smax: 900, step: 5, unit: 'kHz', swatch: () => anchorCss(1), hint: '0 picks the strongest color next to the gap.' }), control('Yellow-greens become', ...set('targetLow'), { min: 0, max: 4000, smin: 0, smax: 900, step: 5, unit: 'kHz', swatch: () => anchorCss(0) }),
+  control('Divide them at hue', ...set('hueCut'), { min: 0, max: 360, smin: 60, smax: 220, step: 1, unit: '°', hint: 'Yellow is near 90°, green 135°, teal 200°. At 80° every missing hue goes to the first color.' }), resetTo(['hueCutOn', 'hueCut', 'targetHigh', 'targetLow', 'yellowOn', 'yellowTo', 'yellowMin'])]);
+card('smooth', 'create', 'Smoothing', () => S.set.smoothMm > 0 ? `${fmt(S.set.smoothMm, 2)} mm` : 'off', [
+  control('Blend distance', ...set('smoothMm'), { min: 0, max: 10, smax: 4, step: 0.1, unit: 'mm', hint: 'Turns sudden steps between two shades into a gradual change, without crossing edges in the picture.' }),
+  toggle('In-between shades', ...set('fineSteps'), 'The laser has only a few dozen frequencies in this range. Alternating two neighbors from line to line, far finer than the beam, gives the shades between them. Turn off to use only the laser’s own steps.'),
+  more('Fine control', control('Treat as an edge above', ...set('smoothEdge'), { min: 1, max: 100, smax: 60, step: 1, unit: 'ΔE' }), control('Largest jump to blend', ...set('smoothMaxKhz'), { min: 5, max: 2000, smax: 400, step: 5, unit: 'kHz' })), resetTo(['smoothMm', 'fineSteps', 'smoothEdge', 'smoothMaxKhz'])]);
+card('paint', 'create', 'Paint bucket', () => I.fills.length ? `${I.fills.length} area${I.fills.length > 1 ? 's' : ''}` : '', [
+  (() => { const b = btn('Recolor an area', () => { if (!I.res) return toast('Choose a picture first.'); I.sel = -1; I.region = null; I.painting = !I.painting; paintBar(); sync(); }, 'pri'); return el('div', { className: 'btns', style: 'margin-top:6px' }, b); })(),
+  (() => { const u = el('ul', { className: 'fills' }); syncers.push(() => u.replaceChildren(...I.fills.map((f, i) => { const b = el('button', { type: 'button', 'aria-pressed': i === I.sel }, el('i', { style: `background:${freqCss(f.f)}` }), `Area ${i + 1}`, el('span', { style: 'margin-left:auto;color:var(--mute);font-family:var(--num)' }, Math.round(f.f) + ' kHz')); b.onclick = () => selectFill(i === I.sel ? -1 : i); return el('li', {}, b); }))); return u; })(),
+  hint('Click an area in the picture, then slide its color. Painted areas blend into their surroundings and are remembered for this picture.')]);
+const bset = k => set(k, S.black, () => { save(); sync(); });
+card('black', 'create', 'Black outlines', () => S.set.blackOn ? (I.res ? `${(100 * I.res.black).toFixed(0)} % of the picture` : 'on') : 'off', [
+  toggle('Mark black in a second pass', ...set('blackOn')), toggle('Dark areas', ...set('darkOn')), control('Darker than', ...set('darkL'), { min: 0, max: 100, smax: 60, step: 1, hint: 'Lightness in the original, 0 is black and 100 is white.' }),
+  toggle('Lines between different colors', ...set('edgeOn')), control('Color difference needed', ...set('edgeDE'), { min: 1, max: 200, smin: 5, smax: 100, step: 1, hint: 'Lower values draw more lines.' }), control('Line width', ...set('edgeWidthMm'), { min: 0.02, max: 5, smin: 0.05, smax: 1, step: 0.05, unit: 'mm' }),
+  more('Fine control', control('Ignore detail finer than', ...set('edgeSmoothMm'), { min: 0, max: 5, smax: 1, step: 0.05, unit: 'mm' }), control('Shortest line', ...set('edgeLenMm'), { min: 0, max: 100, smax: 5, step: 0.1, unit: 'mm' })),
+  more('Laser setting for black', control('Power', ...bset('power'), { min: 0.5, max: 100, unit: '%', slider: false }), control('Frequency', ...bset('freq'), { min: 1, max: 4000, unit: 'kHz', step: 10, slider: false }), labelled('Pulse width', pulseSel(...bset('pulse'))), control('Speed', ...bset('speed'), { min: 10, max: 7000, unit: 'mm/s', step: 50, slider: false }), control('Line spacing', ...bset('interval'), { min: 0.0005, max: 0.2, dec: 4, step: 0.0005, unit: 'mm', slider: false }), hint('Also used for the corner marks of test grids.')),
+  resetTo(['blackOn', 'darkOn', 'darkL', 'edgeOn', 'edgeDE', 'edgeWidthMm', 'edgeSmoothMm', 'edgeLenMm'])]);
+card('path', 'create', 'Laser settings', () => { const c = colors(); return `${fmt(c.power, 2)} %, ${c.pulse} ns`; }, [(() => { const d = el('dl', { className: 'kv' }); syncers.push(() => { const c = colors(), p = palette(), n = Math.round(p.q[0] - p.q[p.n - 1]) + 1; d.replaceChildren(...[['Power', fmt(c.power, 2) + ' %'], ['Pulse width', c.pulse + ' ns'], ['Speed', fmt(c.speed) + ' mm/s'], ['Line spacing', fmt(c.interval, 4) + ' mm'], ['Lines', c.bidir ? 'back and forth' : 'one way'], ['Frequency', `${Math.round(p.f[0])}–${Math.round(p.f[p.n - 1])} kHz`], ['Laser steps in that range', String(n)]].flatMap(([a, b]) => [el('dt', {}, a), el('dd', {}, b)])); }); return d; })(), hint('These come from the test grid the colors were measured on. Changing them would change the colors, so they are set on the Calibrate page.')]);
+
+// ------------------------------------------------------------------ pages
+function showPage() {
+  for (const b of document.querySelectorAll('.nav button')) b.setAttribute('aria-pressed', b.dataset.page === S.page);
+  const v = S.page === 'create' ? 'vImage' : VIEW[S.step]; for (const e of document.querySelectorAll('.view')) e.classList.toggle('on', e.id === v);
+  $('project').hidden = S.page !== 'create'; $('temperMark').hidden = true; sync(); if (S.page === 'create') { imgView.paint(); hoverImage(); if (barStrip) requestAnimationFrame(barStrip); } else { readout('', '', ''); if (S.step === 'g1') gridChanged(); if (S.step === 'g2') { if (!C.design && S.grids.length) C.design = S.grids[0]; tips(); photoView.paint(); sync(); } drawRows(); drawModel(); }
+}
+for (const b of document.querySelectorAll('.nav button')) b.onclick = () => { S.page = b.dataset.page; save(); showPage(); };
+$('bSave').onclick = saveProject; $('bOpen').onclick = async () => { const f = await pickFile(PROJECT); if (f) openProject(f); };
+dropZone($('vImage'), $('imageDrop'), loadImage); dropZone($('vPhoto'), $('photoDrop'), loadPhoto);
+$('testPic').onclick = e => { e.preventDefault(); testPicture(); };
+addEventListener('resize', () => { drawTemper(); drawModel(); if (barStrip) barStrip(); }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', showPage);
+palette(); showPage();
+</script>
+</body>
+</html>

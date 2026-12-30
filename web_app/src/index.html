@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SteelColor</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">SteelColor</div>
+  <nav class="seg nav" aria-label="Page">
+    <button data-page="calibrate">Calibrate</button><button data-page="create">Create</button>
+  </nav>
+  <div class="grow"></div>
+  <div class="busy" id="busy" hidden><i></i><span>Updating preview</span></div>
+  <div class="btns" id="project"><button class="btn" id="bOpen">Open project</button><button class="btn" id="bSave">Save project</button></div>
+  <button class="chip" id="chip"><i class="led"></i><span id="chipText">Not connected</span></button>
+</header>
+<div class="temper" title="The colors this setup can make, from low to high frequency"><canvas id="temper" height="7"></canvas><i id="temperMark" hidden></i></div>
+<main>
+  <aside id="side"></aside>
+  <section class="stage" id="stage">
+    <div class="view" id="vGrid"><canvas id="gridCanvas"></canvas></div>
+    <div class="view" id="vPhoto"><div class="tip" id="photoTip"></div><canvas id="photoCanvas"></canvas>
+      <label class="drop" id="photoDrop"><input type="file" accept="image/*" hidden><b>Add a photo of the marked grid</b><span>Lay plain white paper next to the plate, in the same light. Drop the photo here or click to choose it.</span></label></div>
+    <div class="view scroll" id="vRows"></div>
+    <div class="view scroll" id="vModel"></div>
+    <div class="view" id="vImage">
+      <div class="panes"><div class="pane"><canvas id="origCanvas"></canvas><em>Original</em></div><div class="pane steel"><canvas id="prevCanvas"></canvas><em>On stainless</em></div></div>
+      <div class="paintbar" id="paintbar" hidden></div>
+      <label class="drop" id="imageDrop"><input type="file" accept="image/*" hidden><b>Choose a picture to mark</b><span>Drop it here or click to browse. The stainless preview updates as you change settings.</span><button type="button" class="btn" id="testPic">Use a color test picture</button></label>
+    </div>
+    <div class="readout" id="readout"></div>
+  </section>
+</main>
+<footer class="dock" id="dock">
+  <div class="job"><b id="jobName"></b><span id="jobInfo"></span></div>
+  <div class="bar" id="bar"><i></i></div>
+  <div class="acts">
+    <button class="btn" id="bFrame">Frame</button>
+    <button class="btn go" id="bStart">Start marking</button>
+    <button class="btn stop" id="bStop">Stop</button>
+  </div>
+</footer>
+<div id="toasts" aria-live="polite"></div>
+<dialog id="confirm"><h2>Start marking?</h2><div id="confirmBody"></div><form method="dialog"><button class="btn" value="no" autofocus>Cancel</button><button class="btn go" value="yes">Start marking</button></form></dialog>
+<script id="engine">/*ENGINE*/</script>
+<script>/*DATA*/</script>
+<script>/*APP*/</script>
+</body>
+</html>
