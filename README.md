@@ -14,6 +14,8 @@ The color of the oxide depends on the laser settings, and LightBurn uses one gro
 
 The new [web app](web_app/) has its own laser driver that can change the settings **partway through a scan line**, without stopping the beam's motion. One pass over the steel can sweep through the whole range of colors, so photos and smooth color gradients become practical.
 
+![SteelColor web app: the original picture above, and the preview on stainless below](web_app/screenshot.png)
+
 - **How it works:** the driver talks directly to the laser's EZCAD2 (BJJCZ) controller over USB, and puts a new pulse frequency into the command list each time the color changes along a line. Power, pulse width, speed and line spacing stay the same for the whole picture, and frequency alone picks the color.
 - **What the software does:** it marks a test grid, reads the colors from a photo of it, and builds a color model for your laser and steel. It then converts a picture into laser frequencies, with a live preview of how it should look on stainless.
 - **How to run it:** download [steelcolor.html](web_app/steelcolor.html) and open it in Chrome or Edge on a computer. There is nothing to install. See the [web app README](web_app/README.md) for the steps.
